@@ -512,7 +512,7 @@ export default function UpdateModal({
   const { latest, current, url, changelog, assets, sourceLabel } = updateInfo;
 
   const [phase, setPhase] = useState("idle"); // idle | downloading | installing | done | error
-  const [format, setFormat] = useState(null); // "appimage" | "deb" | "exe" | "dmg" | null
+  const [format, setFormat] = useState(null); // "appimage" | "deb" | "exe" | "dmg" | "dmg_x64" | null
   const [progress, setProgress] = useState(0);
   const [progressLabel, setProgressLabel] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
@@ -566,7 +566,7 @@ export default function UpdateModal({
       }
       setPhase("installing");
       setProgressLabel(
-        format === "dmg" || format === "exe"
+        format === "dmg" || format === "dmg_x64" || format === "exe"
           ? "Installing… MovieMax will close and reopen by itself."
           : "Launching installer…",
       );
@@ -592,6 +592,7 @@ export default function UpdateModal({
       pacman: ".pacman (Arch)",
       exe: "Windows installer",
       dmg: "macOS update (Apple Silicon)",
+      dmg_x64: "macOS update (Intel)",
     }[format] || "installer";
 
   const busy = phase === "downloading" || phase === "installing";

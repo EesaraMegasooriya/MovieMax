@@ -512,7 +512,8 @@ function register(getMainWindow, { writeSecretMigration }) {
   // ── Auto-updater ──────────────────────────────────────────────────────────
   ipcMain.handle("detect-update-format", () => {
     if (process.platform === "win32") return "exe";
-    if (process.platform === "darwin") return "dmg";
+    // Intel Macs get their own installer (MovieMax-x64.dmg)
+    if (process.platform === "darwin") return process.arch === "x64" ? "dmg_x64" : "dmg";
     if (process.platform === "linux") {
       if (process.env.APPIMAGE) return "appimage";
       const isArch =
@@ -530,11 +531,14 @@ function register(getMainWindow, { writeSecretMigration }) {
         "pacman",
         "dmg",
         "dmg_arm64",
+        "dmg_x64",
         "appimage",
       ];
       if (!ALLOWED_FORMATS.includes(format)) {
         return { ok: false, error: "Invalid format" };
       }
+      // The Intel Mac file installs exactly like the Apple Silicon one
+      if (format === "dmg_x64") format = "dmg";
 
       let parsed;
       try {

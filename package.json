@@ -1,6 +1,6 @@
 {
   "name": "moviemax",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "MovieMax Desktop App",
   "author": {
     "name": "truelockmc",
@@ -12,9 +12,9 @@
   "scripts": {
     "dev": "vite build --watch",
     "start": "vite build && electron .",
-    "dist": "cross-env ELECTRON_DIST=1 vite build && electron-builder --mac --arm64 --publish never && electron-builder --win --x64 --publish never && sh scripts/set-dmg-icon.sh",
+    "dist": "cross-env ELECTRON_DIST=1 vite build && electron-builder --mac --arm64 --x64 --publish never && electron-builder --win --x64 --publish never && sh scripts/set-dmg-icon.sh",
     "dist:win": "cross-env ELECTRON_DIST=1 vite build && electron-builder --win --x64 --publish never",
-    "dist:mac": "cross-env ELECTRON_DIST=1 vite build && electron-builder --mac --arm64 --publish never && sh scripts/set-dmg-icon.sh"
+    "dist:mac": "cross-env ELECTRON_DIST=1 vite build && electron-builder --mac --arm64 --x64 --publish never && sh scripts/set-dmg-icon.sh"
   },
   "dependencies": {
     "approve": "^0.0.12",
@@ -115,7 +115,8 @@
         {
           "target": "dmg",
           "arch": [
-            "arm64"
+            "arm64",
+            "x64"
           ]
         }
       ],
