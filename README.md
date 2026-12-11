@@ -82,15 +82,33 @@ Requires Node.js 20 or newer.
    npm run dist:win   # Windows x64 installer
    ```
 
-## Credits
+## Original source and license
 
-Designed and developed by **Eesara Megasooriya (EM)**.
+MovieMax is a **modified copy** of [**Streambert**](https://github.com/truelockmc/streambert), created by **truelockmc**.
 
-MovieMax is based on [Streambert](https://github.com/truelockmc/streambert) by truelockmc.
+- **Original project:** https://github.com/truelockmc/streambert
+- **Original license:** GNU General Public License v3.0 ([GPL-3.0](LICENSE))
+- **MovieMax license:** also GPL-3.0, as that license requires. The full source code is in this repository, and any fork must stay open source under the same license.
 
-## License
+All credit for the original app, its streaming, download and ad-blocking features goes to the Streambert authors. MovieMax is not affiliated with or endorsed by them.
 
-Licensed under the GNU General Public License v3.0 ([GPL-3.0](LICENSE)), the same as Streambert. Forks must stay open source.
+### What was changed in MovieMax
+
+Modified by Eesara Megasooriya (EM), 2026:
+
+- Renamed to MovieMax, with a new logo, splash screen and blue-and-black redesign
+- Added Sinhala subtitles (online search and local files, with style and timing settings)
+- English subtitles on by default; VidSrc as the default source
+- Built for Mac (Apple Silicon) and Windows only, with new installers
+- Updates come from this repository instead of the original project
+
+## Responsibility
+
+MovieMax is a modified copy of open-source software. It is provided **"as is", without any warranty**, as stated in sections 15 and 16 of the GPL-3.0 license.
+
+- The MovieMax developer (Eesara Megasooriya) **is not responsible for any legal matters** arising from the use of this app.
+- MovieMax does not host, upload or own any movies, series or other content. Everything you watch comes from **third-party websites** (such as VidSrc, Vidrift and other sources shown in the app), which are not run by, or connected to, MovieMax.
+- Each user is responsible for how they use the app and for following the laws of their country.
 
 ## Privacy
 
