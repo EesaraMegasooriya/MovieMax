@@ -2,6 +2,7 @@
 
 export const SUBTITLE_LANGUAGES = [
   { code: "en", label: "English" },
+  { code: "si", label: "Sinhala" },
   { code: "de", label: "German" },
   { code: "fr", label: "French" },
   { code: "es", label: "Spanish" },

@@ -86,6 +86,7 @@ import {
 import { useSourceId } from "../utils/useSourceId";
 import { setPlayerGamepadActive } from "../utils/gamepadPlayerState";
 import HiAnimeLoader from "../components/HiAnimeLoader";
+import SinhalaSubs from "../components/SinhalaSubs";
 
 // ── Partial-circle progress icon (cached per pct tier) ───────────────────────
 // Uses a single SVG arc. Three instances (25/50/75)
@@ -2304,6 +2305,16 @@ export default function TVPage({
                       {dubMode === "sub" ? t("tv.player.sub") : t("tv.player.dub")}
                     </button>
                   )}
+                  {/* Sinhala subtitles: drawn over the embedded player */}
+                  <SinhalaSubs
+                    webviewRef={webviewRef}
+                    wrapRef={playerWrapRef}
+                    tmdbId={item.id}
+                    mediaType="tv"
+                    season={selectedSeason}
+                    episode={selectedEp?.episode_number ?? null}
+                    disabled={pipOpen}
+                  />
                   {/* Blocked ads & trackers button */}
                   <button
                     className="player-overlay-btn"

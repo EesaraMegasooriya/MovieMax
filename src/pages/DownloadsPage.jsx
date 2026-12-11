@@ -13,6 +13,7 @@ import {
 import { storage, isElectron, STORAGE_KEYS } from "../utils/storage";
 import SubtitleDownloaderModal from "../components/SubtitleDownloaderModal";
 import { imgUrl } from "../utils/api";
+import { mpvSubArgs, loadSubStyle } from "../utils/sinhalaSubs";
 
 const STATUS_CLASS = {
   downloading: "dl-status--downloading",
@@ -603,6 +604,7 @@ export default function DownloadsPage({
                           dl.filePath,
                           0,
                           subtitlePaths,
+                          mpvSubArgs(loadSubStyle()),
                         )
                       : window.electron.openPath(dl.filePath)
                   }
@@ -944,7 +946,12 @@ const LocalFileCard = memo(function LocalFileCard({
       });
     }
     if (savedSecs > 0 && window.electron?.openPathAtTime) {
-      window.electron.openPathAtTime(dl.filePath, savedSecs, dl.subtitlePaths);
+      window.electron.openPathAtTime(
+        dl.filePath,
+        savedSecs,
+        dl.subtitlePaths,
+        mpvSubArgs(loadSubStyle()),
+      );
     } else {
       onWatch(dl.subtitlePaths);
     }

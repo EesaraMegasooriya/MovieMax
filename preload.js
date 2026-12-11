@@ -43,11 +43,12 @@ contextBridge.exposeInMainWorld("electron", {
   openExternal: (url) => ipcRenderer.invoke("open-external", url),
   openPath: (filePath) => ipcRenderer.invoke("open-path", filePath),
   getInstallPath: () => ipcRenderer.invoke("get-install-path"),
-  openPathAtTime: (filePath, seconds, subtitlePaths) =>
+  openPathAtTime: (filePath, seconds, subtitlePaths, subStyleArgs) =>
     ipcRenderer.invoke("open-path-at-time", {
       filePath,
       seconds,
       subtitlePaths,
+      subStyleArgs,
     }),
   openStreamExternal: (args) => ipcRenderer.invoke("open-stream-external", args),
   pruneSubtitlePaths: (downloadId) =>
@@ -129,6 +130,13 @@ contextBridge.exposeInMainWorld("electron", {
     ipcRenderer.invoke("download-subtitles-for-file", args),
   deleteSubtitleFile: (args) =>
     ipcRenderer.invoke("delete-subtitle-file", args),
+  // Sinhala subtitles (in-player overlay + downloaded files)
+  fetchSubtitleText: (args) => ipcRenderer.invoke("fetch-subtitle-text", args),
+  pickSubtitleFile: () => ipcRenderer.invoke("pick-subtitle-file"),
+  addLocalSubtitleForFile: (args) =>
+    ipcRenderer.invoke("add-local-subtitle-for-file", args),
+  queryVideoClock: (webContentsId) =>
+    ipcRenderer.invoke("query-video-clock", webContentsId),
   // Wyzie API key redemption
   wyzieOpenRedeem: () => ipcRenderer.invoke("wyzie-open-redeem"),
   wyzieValidateKey: (key) => ipcRenderer.invoke("wyzie-validate-key", key),

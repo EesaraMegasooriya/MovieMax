@@ -986,5 +986,37 @@
       "downloadingClickView": "Downloading… - click to view in Downloads",
       "downloadedClickView": "Downloaded - click to view in Downloads"
     }
+  },
+  "sinhalaSubs": {
+    "buttonTitle": "Sinhala subtitles",
+    "title": "Sinhala subtitles",
+    "off": "Off. Switch on to find Sinhala subtitles.",
+    "turnOn": "Turn on Sinhala subtitles",
+    "turnOff": "Turn off Sinhala subtitles",
+    "searching": "Searching for Sinhala subtitles…",
+    "loading": "Loading subtitle…",
+    "showing": "Showing ({{count}} lines)",
+    "waitingVideo": "Waiting for the video to start…",
+    "noneOnline": "No Sinhala subtitles found online for this title. Load a subtitle file instead.",
+    "noKey": "Online search needs a SubDL API key (Settings → Subtitles). You can still load a subtitle file.",
+    "unreadable": "Couldn't read that subtitle file.",
+    "subtitle": "Subtitle",
+    "loadFile": "Load subtitle file…",
+    "loadHint": "Use a .srt, .vtt or .ass file, e.g. from Baiscope or Cineru.",
+    "timing": "Timing",
+    "timingHint": "Subtitles too early? Use +. Too late? Use −.",
+    "reset": "Reset",
+    "size": "Text size",
+    "color": "Text colour",
+    "outline": "Outline",
+    "background": "Background",
+    "position": "Position from bottom",
+    "resetStyle": "Reset style",
+    "colors": {
+      "white": "White",
+      "yellow": "Yellow",
+      "cyan": "Light blue",
+      "green": "Green"
+    }
   }
 }

@@ -22,8 +22,8 @@ export default function SubtitleDownloaderModal({
       secureStorage.get(STORAGE_KEYS.WYZIE_API_KEY),
     ]).then(([subdl, wyzie]) => {
       if (!mounted) return;
-      setSubdlApiKey(subdl || "");
-      setWyzieApiKey(wyzie || "");
+      setSubdlApiKey(subdl || import.meta.env.VITE_SUBDL_API_KEY || "");
+      setWyzieApiKey(wyzie || import.meta.env.VITE_WYZIE_API_KEY || "");
     });
     return () => {
       mounted = false;
@@ -45,6 +45,7 @@ export default function SubtitleDownloaderModal({
     },
     [],
   );
+  const [loadingLocal, setLoadingLocal] = useState(false);
   const [deletingPath, setDeletingPath] = useState(null); // path currently being deleted
 
   const existingSubs = dl.subtitlePaths || [];
@@ -134,6 +135,36 @@ export default function SubtitleDownloaderModal({
       console.error("Delete subtitle error:", e);
     } finally {
       setDeletingPath(null);
+    }
+  };
+
+  // Load a subtitle file from disk (e.g. a Sinhala .srt from a Sri Lankan site)
+  const handleLoadLocal = async () => {
+    if (!dl.filePath || !window.electron?.pickSubtitleFile) return;
+    setDlError(null);
+    const picked = await window.electron.pickSubtitleFile();
+    if (!picked?.ok || !picked.path) return;
+    setLoadingLocal(true);
+    try {
+      const lang = SUBTITLE_LANGUAGES.some((l) => l.code === langFilter)
+        ? langFilter
+        : "si";
+      const res = await window.electron.addLocalSubtitleForFile({
+        filePath: dl.filePath,
+        sourcePath: picked.path,
+        lang,
+      });
+      if (res?.ok && res.subtitlePath) {
+        onSubtitlesSaved([res.subtitlePath]);
+        setDone(true);
+        doneTimerRef.current = setTimeout(() => setDone(false), 1500);
+      } else {
+        setDlError(res?.error || "Could not add subtitle file.");
+      }
+    } catch (e) {
+      setDlError(e.message);
+    } finally {
+      setLoadingLocal(false);
     }
   };
 
@@ -668,6 +699,14 @@ export default function SubtitleDownloaderModal({
               </>
             )}
             <div style={{ flex: 1 }} />
+            <button
+              className="btn btn-ghost"
+              disabled={!dl.filePath || loadingLocal}
+              onClick={handleLoadLocal}
+              title="Add a .srt / .vtt / .ass file from your computer"
+            >
+              {loadingLocal ? "Adding…" : "Load file…"}
+            </button>
             <button className="btn btn-ghost" onClick={onClose}>
               Close
             </button>

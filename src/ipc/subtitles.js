@@ -19,6 +19,20 @@ function fetchWithTimeout(url, options = {}, ms = 15000) {
   );
 }
 
+// ── Subtitle text decoding ────────────────────────────────────────────────────
+// Sinhala subtitles are often UTF-16 (with BOM); others are UTF-8.
+const MAX_SUB_TEXT_BYTES = 5 * 1024 * 1024;
+
+function decodeSubtitleBuffer(buf) {
+  if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe)
+    return new TextDecoder("utf-16le").decode(buf.subarray(2));
+  if (buf.length >= 2 && buf[0] === 0xfe && buf[1] === 0xff)
+    return new TextDecoder("utf-16be").decode(buf.subarray(2));
+  if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf)
+    return new TextDecoder("utf-8").decode(buf.subarray(3));
+  return new TextDecoder("utf-8").decode(buf);
+}
+
 // ── ZIP subtitle extractor ────────────────────────────────────────────────────
 
 // Max decompressed zip size (10mb) to prevent zip-bombs
@@ -350,6 +364,123 @@ function register({ getDownloads, saveDownloads }) {
       return { ok: false, error: e.message };
     }
   });
+
+  // ── Sinhala subtitles: text for the in-player overlay ─────────────────────
+  // Returns the subtitle file's decoded text so the renderer can draw it over
+  // the embedded player.
+  ipcMain.handle("fetch-subtitle-text", async (_, { fileId, directUrl }) => {
+    try {
+      let buf;
+      if (String(fileId).startsWith("subdl_")) {
+        const subdlPath = decodeURIComponent(
+          String(fileId).split("_").slice(2).join("_"),
+        );
+        const res = await fetchWithTimeout(
+          `https://dl.subdl.com${subdlPath}`,
+          { headers: { "User-Agent": "MovieMax" } },
+          30000,
+        );
+        if (!res.ok) return { ok: false, error: `SubDL download error ${res.status}` };
+        const extracted = extractFirstSubtitleFromZip(
+          Buffer.from(await res.arrayBuffer()),
+        );
+        if (!extracted) return { ok: false, error: "No subtitle file in SubDL ZIP" };
+        buf = extracted.data;
+      } else {
+        const url =
+          directUrl ||
+          (String(fileId).startsWith("wyzie_")
+            ? decodeURIComponent(String(fileId).split("_").slice(2).join("_"))
+            : null);
+        if (!url || !/^https?:\/\//i.test(url))
+          return { ok: false, error: "Invalid subtitle URL" };
+        const res = await fetchWithTimeout(url, {}, 30000);
+        if (!res.ok) return { ok: false, error: `Subtitle download error ${res.status}` };
+        buf = Buffer.from(await res.arrayBuffer());
+      }
+      if (buf.length > MAX_SUB_TEXT_BYTES)
+        return { ok: false, error: "Subtitle file is too large" };
+      return { ok: true, text: decodeSubtitleBuffer(buf) };
+    } catch (e) {
+      return {
+        ok: false,
+        error: e.name === "AbortError" ? "Subtitle download timed out" : e.message,
+      };
+    }
+  });
+
+  // ── Sinhala subtitles: let the user pick a local .srt / .vtt file ──────────
+  ipcMain.handle("pick-subtitle-file", async (event) => {
+    try {
+      const { dialog, BrowserWindow } = require("electron");
+      const win = BrowserWindow.fromWebContents(event.sender);
+      const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+        title: "Choose a subtitle file",
+        properties: ["openFile"],
+        filters: [{ name: "Subtitles", extensions: ["srt", "vtt", "ass", "ssa"] }],
+      });
+      if (canceled || !filePaths?.[0]) return { ok: false, canceled: true };
+      const file = filePaths[0];
+      const stat = fs.statSync(file);
+      if (stat.size > MAX_SUB_TEXT_BYTES)
+        return { ok: false, error: "Subtitle file is too large" };
+      return {
+        ok: true,
+        name: path.basename(file),
+        path: file,
+        text: decodeSubtitleBuffer(fs.readFileSync(file)),
+      };
+    } catch (e) {
+      return { ok: false, error: e.message };
+    }
+  });
+
+  // ── Attach a user-picked subtitle file to a downloaded video ───────────────
+  // Copies it next to the video as "<name>.<lang>.srt" and records it in the
+  // downloads registry so external players (mpv / VLC) load it.
+  ipcMain.handle(
+    "add-local-subtitle-for-file",
+    async (event, { filePath, sourcePath, lang = "si" }) => {
+      try {
+        const resolvedFilePath = path.resolve(String(filePath || ""));
+        const downloads = getDownloads();
+        const idx = downloads.findIndex(
+          (d) => d.filePath && path.resolve(d.filePath) === resolvedFilePath,
+        );
+        if (idx < 0) return { ok: false, error: "Unknown downloaded file" };
+
+        const src = path.resolve(String(sourcePath || ""));
+        const ext = path.extname(src).toLowerCase().replace(".", "");
+        if (!["srt", "vtt", "ass", "ssa"].includes(ext))
+          return { ok: false, error: "Only .srt, .vtt, .ass and .ssa files are supported" };
+        if (fs.statSync(src).size > MAX_SUB_TEXT_BYTES)
+          return { ok: false, error: "Subtitle file is too large" };
+
+        const safeLang = String(lang).replace(/[^a-z0-9_-]/gi, "") || "si";
+        const dir = path.dirname(resolvedFilePath);
+        const base = path.basename(resolvedFilePath, path.extname(resolvedFilePath));
+        let destPath = path.join(dir, `${base}.${safeLang}.${ext}`);
+        for (let n = 1; fs.existsSync(destPath) && n < 50; n++) {
+          destPath = path.join(dir, `${base}.${safeLang}.${n}.${ext}`);
+        }
+        // Store as UTF-8 so players render Sinhala correctly
+        fs.writeFileSync(destPath, decodeSubtitleBuffer(fs.readFileSync(src)), "utf8");
+
+        const entry = {
+          lang: safeLang,
+          path: destPath,
+          file_id: `local_${path.basename(destPath)}`,
+          release: path.basename(src),
+          source: "local",
+        };
+        downloads[idx].subtitlePaths = [...(downloads[idx].subtitlePaths || []), entry];
+        saveDownloads();
+        return { ok: true, subtitlePath: entry, subtitlePaths: downloads[idx].subtitlePaths };
+      } catch (e) {
+        return { ok: false, error: e.message };
+      }
+    },
+  );
 
   // ── Download subtitles for an already-completed file ──────────────────────
   ipcMain.handle(

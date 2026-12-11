@@ -135,7 +135,7 @@ function register(getMainWindow, { writeSecretMigration }) {
 
   ipcMain.handle(
     "open-path-at-time",
-    (_, { filePath, seconds, subtitlePaths }) => {
+    (_, { filePath, seconds, subtitlePaths, subStyleArgs }) => {
       // ── Validate filePath ─────────────────────────────────────────────────
       const safeFilePath = validateMediaPath(
         filePath,
@@ -195,7 +195,16 @@ function register(getMainWindow, { writeSecretMigration }) {
             .map((sp) => validateMediaPath(sp, ALLOWED_SUBTITLE_EXTENSIONS))
             .filter(Boolean)
         : [];
-      const mpvSubArgs = subFilePaths.map((p) => `--sub-file=${p}`);
+      // Subtitle style args from the renderer: only simple --sub-* options
+      const SAFE_STYLE = /^--sub-(font-size|color|pos|border-size|border-style|border-color|back-color|delay|font|shadow-offset)=[\w#.\- ]{1,64}$/;
+      const styleArgs =
+        subFilePaths.length > 0 && Array.isArray(subStyleArgs)
+          ? subStyleArgs.filter((a) => typeof a === "string" && SAFE_STYLE.test(a)).slice(0, 12)
+          : [];
+      const mpvSubArgs = [
+        ...subFilePaths.map((p) => `--sub-file=${p}`),
+        ...styleArgs,
+      ];
       const vlcSubArgs =
         subFilePaths.length > 0 ? [`--sub-file=${subFilePaths[0]}`] : [];
 
@@ -852,6 +861,57 @@ function register(getMainWindow, { writeSecretMigration }) {
     "fetch-release-image",
     (_, { url }) => new Promise((resolve) => fetchImageSecure(url, resolve)),
   );
+
+  // ── Video clock for the Sinhala subtitle overlay ───────────────────────────
+  // Like query-video-progress, but also reports paused state and playback
+  // rate so the overlay can stay in sync between polls. The frame that last
+  // had the video is tried first to keep this cheap at a high poll rate.
+  const clockFrameCache = new Map(); // webContentsId -> frame
+  ipcMain.handle("query-video-clock", async (_, webContentsId) => {
+    try {
+      const { webContents } = require("electron");
+      const wc = webContents.fromId(webContentsId);
+      if (!wc || wc.isDestroyed()) return null;
+
+      const JS = `
+        (() => {
+          const vids = Array.from(document.querySelectorAll('video'))
+            .filter(v => v.duration > 0 && v.duration !== Infinity);
+          if (!vids.length) return null;
+          const v = vids.find(x => !x.paused) || vids[0];
+          return { t: v.currentTime, paused: v.paused, rate: v.playbackRate || 1, duration: v.duration };
+        })()
+      `;
+
+      const cached = clockFrameCache.get(webContentsId);
+      if (cached) {
+        try {
+          const r = await cached.executeJavaScript(JS);
+          if (r) return r;
+        } catch {}
+        clockFrameCache.delete(webContentsId);
+      }
+
+      const frames = [];
+      const collect = (f) => {
+        frames.push(f);
+        for (const c of f.frames || []) collect(c);
+      };
+      collect(wc.mainFrame);
+      for (const frame of frames) {
+        try {
+          const r = await frame.executeJavaScript(JS);
+          if (r) {
+            clockFrameCache.set(webContentsId, frame);
+            return r;
+          }
+        } catch {}
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  });
 
   // ── Query video progress across all webview frames ────────────────────────
   // executeJavaScript on a webview only reaches the top frame.

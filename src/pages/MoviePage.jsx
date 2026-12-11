@@ -77,6 +77,7 @@ import { setPlayerGamepadActive } from "../utils/gamepadPlayerState";
 import HiAnimeLoader from "../components/HiAnimeLoader";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
+import SinhalaSubs from "../components/SinhalaSubs";
 
 export default function MoviePage({
   item,
@@ -1188,6 +1189,14 @@ export default function MoviePage({
                   {dubMode === "sub" ? t("movie.sub") : t("movie.dub")}
                 </button>
               )}
+              {/* Sinhala subtitles: drawn over the embedded player */}
+              <SinhalaSubs
+                webviewRef={webviewRef}
+                wrapRef={playerWrapRef}
+                tmdbId={item.id}
+                mediaType="movie"
+                disabled={pipOpen}
+              />
               {/* Blocked ads & trackers button */}
               <button
                 className="player-overlay-btn"
