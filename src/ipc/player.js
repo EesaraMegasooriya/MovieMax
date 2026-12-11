@@ -512,7 +512,7 @@ function register(getMainWindow, { writeSecretMigration }) {
   // ── Auto-updater ──────────────────────────────────────────────────────────
   ipcMain.handle("detect-update-format", () => {
     if (process.platform === "win32") return "exe";
-    // Intel Macs get their own installer (MovieMax-x64.dmg)
+    // Intel Macs get their own installer (MovieMax-64bit-Intel.dmg)
     if (process.platform === "darwin") return process.arch === "x64" ? "dmg_x64" : "dmg";
     if (process.platform === "linux") {
       if (process.env.APPIMAGE) return "appimage";

@@ -31,7 +31,7 @@
 | Your computer | Download |
 |---|---|
 | Mac with Apple Silicon (M1, M2, M3, M4, M5) | [**MovieMax-arm64.dmg**](https://github.com/EesaraMegasooriya/MovieMax/releases/latest/download/MovieMax-arm64.dmg) |
-| Mac with Intel processor | [**MovieMax-x64.dmg**](https://github.com/EesaraMegasooriya/MovieMax/releases/latest/download/MovieMax-x64.dmg) |
+| Mac with Intel processor | [**MovieMax-64bit-Intel.dmg**](https://github.com/EesaraMegasooriya/MovieMax/releases/latest/download/MovieMax-64bit-Intel.dmg) |
 | Windows 10 / 11 (64-bit) | [**MovieMax-Setup.exe**](https://github.com/EesaraMegasooriya/MovieMax/releases/latest/download/MovieMax-Setup.exe) |
 
 Not sure which Mac you have? Open the Apple menu → **About This Mac**: "Chip: Apple M…" means Apple Silicon, "Processor: … Intel …" means Intel.

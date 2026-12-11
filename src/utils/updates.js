@@ -83,8 +83,12 @@ export async function checkForUpdates(source = DEFAULT_UPDATE_SOURCE) {
     else if (name.endsWith(".deb")) assets.deb = downloadUrl;
     else if (name.endsWith(".exe")) assets.exe = downloadUrl;
     else if (name.endsWith(".pacman")) assets.pacman = downloadUrl;
-    // Mac: MovieMax-x64.dmg is for Intel Macs, any other .dmg for Apple Silicon
-    else if (name.endsWith("-x64.dmg")) assets.dmg_x64 = downloadUrl;
+    // Mac: the Intel file (MovieMax-64bit-Intel.dmg) has "intel" in its name;
+    // any other .dmg is for Apple Silicon. The Intel name must sort before
+    // "MovieMax-arm64.dmg": GitHub lists files alphabetically and versions
+    // 1.0.0-1.0.3 simply take the last .dmg in the list.
+    else if (name.endsWith(".dmg") && (name.includes("intel") || name.endsWith("-x64.dmg")))
+      assets.dmg_x64 = downloadUrl;
     else if (name.endsWith(".dmg")) assets.dmg = downloadUrl;
   }
 
