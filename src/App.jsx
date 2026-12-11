@@ -145,7 +145,9 @@ export default function App() {
 
   // ── Startup update check ─────────────────────────────────────────────────
   useEffect(() => {
-    if (!storage.get("autoCheckUpdates")) return;
+    // On by default (as Settings shows); only an explicit "off" (0) skips it
+    const autoCheck = storage.get(STORAGE_KEYS.AUTO_CHECK_UPDATES);
+    if (autoCheck !== null && autoCheck !== undefined && !autoCheck) return;
     const source =
       storage.get(STORAGE_KEYS.UPDATE_SOURCE) || DEFAULT_UPDATE_SOURCE;
     checkForUpdatesWithFallback(source)

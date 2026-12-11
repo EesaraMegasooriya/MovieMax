@@ -496,8 +496,8 @@ export default function UpdateModal({
       }
       setPhase("installing");
       setProgressLabel(
-        format === "dmg"
-          ? "Installing… MovieMax will restart."
+        format === "dmg" || format === "exe"
+          ? "Installing… MovieMax will close and reopen by itself."
           : "Launching installer…",
       );
     } catch (e) {

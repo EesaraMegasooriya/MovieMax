@@ -730,8 +730,18 @@ function register(getMainWindow, { writeSecretMigration }) {
         }
       } else if (format === "exe") {
         sendInstalling();
-        spawn(destPath, [], { detached: true, stdio: "ignore" }).unref();
-        app.exit(0);
+        // Silent update, the same arguments electron-updater uses:
+        //   /S          install without showing the installer windows
+        //   --updated   tell the installer this is an update of an existing install
+        //   --force-run start MovieMax again when the install finishes
+        // The installer reuses the folder and install mode (just me / all
+        // users) of the existing installation.
+        spawn(destPath, ["/S", "--updated", "--force-run"], {
+          detached: true,
+          stdio: "ignore",
+        }).unref();
+        // Let the renderer show "Installing…" before quitting
+        setTimeout(() => app.exit(0), 600);
       } else if (format === "dmg") {
         sendInstalling();
         return await installMacUpdate(destPath);
