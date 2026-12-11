@@ -31,7 +31,10 @@
 | Your computer | Download |
 |---|---|
 | Mac with Apple Silicon (M1, M2, M3, M4, M5) | [**MovieMax-arm64.dmg**](https://github.com/EesaraMegasooriya/MovieMax/releases/latest/download/MovieMax-arm64.dmg) |
+| Mac with Intel processor | [**MovieMax-x64.dmg**](https://github.com/EesaraMegasooriya/MovieMax/releases/latest/download/MovieMax-x64.dmg) |
 | Windows 10 / 11 (64-bit) | [**MovieMax-Setup.exe**](https://github.com/EesaraMegasooriya/MovieMax/releases/latest/download/MovieMax-Setup.exe) |
+
+Not sure which Mac you have? Open the Apple menu → **About This Mac**: "Chip: Apple M…" means Apple Silicon, "Processor: … Intel …" means Intel.
 
 These links always download the newest version. All versions are on the [releases page](https://github.com/EesaraMegasooriya/MovieMax/releases).
 
@@ -83,7 +86,7 @@ Requires Node.js 20 or newer.
    ```
 4. Build the installers (output goes to `dist/`):
    ```bash
-   npm run dist:mac   # Apple Silicon .dmg
+   npm run dist:mac   # Apple Silicon and Intel .dmg
    npm run dist:win   # Windows x64 installer
    ```
 
@@ -104,7 +107,7 @@ Modified by Eesara Megasooriya (EM), 2026:
 - Renamed to MovieMax, with a new logo, splash screen and blue-and-black redesign
 - Added Sinhala subtitles (online search and local files, with style and timing settings)
 - English subtitles on by default; VidSrc as the default source
-- Built for Mac (Apple Silicon) and Windows only, with new installers
+- Built for Mac (Apple Silicon and Intel) and Windows only, with new installers
 - Updates come from this repository instead of the original project
 
 ## Responsibility
