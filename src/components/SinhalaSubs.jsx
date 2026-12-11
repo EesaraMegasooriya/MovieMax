@@ -163,19 +163,34 @@ export default function SinhalaSubs({
   };
 
   // ── Panel open / close ──────────────────────────────────────────────────
+  // Place the panel under its button and keep it inside the window
+  const placePanel = useCallback(() => {
+    const rect = btnRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const width = 320;
+    const top = rect.bottom + 8;
+    setPanelPos({
+      top,
+      left: Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)),
+      maxHeight: Math.max(160, window.innerHeight - top - 12),
+    });
+  }, []);
+
   const togglePanel = () => {
-    if (!open) {
-      const rect = btnRef.current?.getBoundingClientRect();
-      if (rect) {
-        const width = 320;
-        setPanelPos({
-          top: rect.bottom + 8,
-          left: Math.min(rect.left, window.innerWidth - width - 12),
-        });
-      }
-    }
+    if (!open) placePanel();
     setOpen((v) => !v);
   };
+
+  // Follow the button when the page scrolls or the window is resized
+  useEffect(() => {
+    if (!open) return;
+    window.addEventListener("scroll", placePanel, true);
+    window.addEventListener("resize", placePanel);
+    return () => {
+      window.removeEventListener("scroll", placePanel, true);
+      window.removeEventListener("resize", placePanel);
+    };
+  }, [open, placePanel]);
 
   useEffect(() => {
     if (!open) return;
@@ -335,7 +350,12 @@ export default function SinhalaSubs({
             className="si-sub-panel"
             role="dialog"
             aria-label={t("sinhalaSubs.title")}
-            style={{ top: panelPos.top, left: panelPos.left }}
+            style={{
+              top: panelPos.top,
+              left: panelPos.left,
+              maxHeight: panelPos.maxHeight,
+              overflowY: "auto",
+            }}
           >
             <div className="si-sub-panel__head">
               <div>

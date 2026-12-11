@@ -996,3 +996,13 @@ kbd {
 .si-switch--on .si-switch__knob {
     transform: translateX(18px);
 }
+
+/* ── Tick / cross symbols ───────────────────────────────────────────────────
+   DM Sans and Helvetica have no ✓, and the macOS fallback (Lucida Grande
+   Bold) draws it as a strange shape. Fonts listed after sans-serif are only
+   used for characters the earlier fonts can't draw, so normal text is
+   unchanged: Hiragino Sans on macOS, Segoe UI Symbol on Windows. */
+:root {
+  --font-body: "DM Sans", sans-serif, "Hiragino Sans", "Segoe UI Symbol";
+  --font-display: "Bebas Neue", sans-serif, "Hiragino Sans", "Segoe UI Symbol";
+}
