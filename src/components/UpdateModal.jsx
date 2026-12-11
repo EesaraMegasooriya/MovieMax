@@ -115,7 +115,12 @@ function inlineFormat(text) {
               cursor: "pointer",
             }}
           >
-            {mm[1]}
+            {/* the link text may itself be **bold** */}
+            {/^\*\*[^*]+\*\*$/.test(mm[1]) ? (
+              <strong style={{ fontWeight: 600 }}>{mm[1].slice(2, -2)}</strong>
+            ) : (
+              mm[1]
+            )}
           </a>,
         );
       }
@@ -176,15 +181,80 @@ function inlineFormat(text) {
 
 // ── Block-level markdown renderer ────────────────────────────────────────────
 // Handles: # headings, --- hr, > blockquote, 1. numbered list,
-//          - /* bullets, ![img](url), blank lines, paragraphs
+//          - /* bullets, | tables |, ![img](url), blank lines, paragraphs
 function renderChangelog(text) {
   if (!text) return null;
   const lines = text.split("\n");
   const elements = [];
   let key = 0;
 
+  const splitRow = (row) =>
+    row
+      .trim()
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((cell) => cell.trim());
+
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const line = lines[i].replace(/\r$/, "");
+
+    // table: consecutive lines starting with |, the second being |---|---|
+    if (
+      line.trim().startsWith("|") &&
+      i + 1 < lines.length &&
+      /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1].replace(/\r$/, ""))
+    ) {
+      const header = splitRow(line);
+      const rows = [];
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith("|")) {
+        rows.push(splitRow(lines[i].replace(/\r$/, "")));
+        i++;
+      }
+      i--;
+      const cellStyle = {
+        padding: "6px 10px",
+        borderBottom: "1px solid var(--border)",
+        textAlign: "left",
+        verticalAlign: "top",
+      };
+      elements.push(
+        <table
+          key={key++}
+          style={{
+            width: "100%",
+            borderCollapse: "collapse",
+            fontSize: 13,
+            color: "var(--text2)",
+            lineHeight: 1.5,
+            margin: "6px 0",
+          }}
+        >
+          <thead>
+            <tr>
+              {header.map((cell, c) => (
+                <th key={c} style={{ ...cellStyle, color: "var(--text)", fontWeight: 600 }}>
+                  {inlineFormat(cell)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, r) => (
+              <tr key={r}>
+                {row.map((cell, c) => (
+                  <td key={c} style={cellStyle}>
+                    {inlineFormat(cell)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>,
+      );
+      continue;
+    }
 
     // h3 ###
     if (line.startsWith("### ")) {

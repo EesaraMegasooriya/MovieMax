@@ -997,12 +997,26 @@ kbd {
     transform: translateX(18px);
 }
 
-/* ── Tick / cross symbols ───────────────────────────────────────────────────
-   DM Sans and Helvetica have no ✓, and the macOS fallback (Lucida Grande
-   Bold) draws it as a strange shape. Fonts listed after sans-serif are only
-   used for characters the earlier fonts can't draw, so normal text is
-   unchanged: Hiragino Sans on macOS, Segoe UI Symbol on Windows. */
+/* ── Tick, cross and arrow symbols ─────────────────────────────────────────
+   DM Sans and Helvetica have no ✓ or →, and the macOS fallback (Lucida
+   Grande Bold) draws them as strange shapes ("ꞙ", "XII"). "MovieMax
+   Symbols" takes only those characters (unicode-range) from Hiragino Sans,
+   so emoji still come from the colour emoji font and normal text is
+   unchanged. On Windows Hiragino is missing and the normal fallback,
+   which already draws these well, is used. */
+@font-face {
+  font-family: "MovieMax Symbols";
+  font-weight: 100 500;
+  src: local("HiraginoSans-W3"), local("Hiragino Sans W3");
+  unicode-range: U+2190-21FF, U+2713-2717;
+}
+@font-face {
+  font-family: "MovieMax Symbols";
+  font-weight: 501 900;
+  src: local("HiraginoSans-W6"), local("Hiragino Sans W6");
+  unicode-range: U+2190-21FF, U+2713-2717;
+}
 :root {
-  --font-body: "DM Sans", sans-serif, "Hiragino Sans", "Segoe UI Symbol";
-  --font-display: "Bebas Neue", sans-serif, "Hiragino Sans", "Segoe UI Symbol";
+  --font-body: "DM Sans", "MovieMax Symbols", sans-serif;
+  --font-display: "Bebas Neue", "MovieMax Symbols", sans-serif;
 }
