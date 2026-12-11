@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { imgUrl } from "../utils/api";
 import { useSeasonalEvent } from "../components/seasonalEvents.jsx";
 import {
-  StreambertLogo,
+  MovieMaxLogo,
   HomeIcon,
   SearchIcon,
   HistoryIcon,
@@ -105,10 +105,10 @@ export default function Sidebar({
       <div
         className="sidebar-logo"
         onClick={() => onNavigate("home")}
-        title="Streambert"
+        title="MovieMax"
         style={{ position: "relative" }}
       >
-        <StreambertLogo />
+        <MovieMaxLogo />
         {seasonalEvent && seasonalEvent.render()}
       </div>
 
@@ -176,7 +176,7 @@ export default function Sidebar({
                     left: 0,
                     right: 0,
                     height: 3,
-                    background: "var(--accent, #e50914)",
+                    background: "var(--accent, #2f7bf5)",
                     borderRadius: 2,
                     pointerEvents: "none",
                   }}

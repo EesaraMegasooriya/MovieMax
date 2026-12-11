@@ -314,7 +314,7 @@ const INJECT_SKIP_CONTROLS = `
     } else {
       btn.style.right = '24px';
     }
-    btn.onmouseenter = function() { btn.style.background = 'rgba(229,9,20,0.85)'; btn.style.borderColor = '#e5091466'; };
+    btn.onmouseenter = function() { btn.style.background = 'rgba(47,123,245,0.85)'; btn.style.borderColor = '#2f7bf566'; };
     btn.onmouseleave = function() { btn.style.background = 'rgba(0,0,0,0.72)'; btn.style.borderColor = 'rgba(255,255,255,0.18)'; };
     btn.onclick = function(e) {
       e.stopPropagation();
@@ -1588,10 +1588,10 @@ export default function TVPage({
   useEffect(() => {
     const handler = () =>
       setGamepadEnabled(storage.get(STORAGE_KEYS.GAMEPAD_ENABLED) !== false);
-    window.addEventListener("streambert:gamepad-settings-changed", handler);
+    window.addEventListener("moviemax:gamepad-settings-changed", handler);
     return () =>
       window.removeEventListener(
-        "streambert:gamepad-settings-changed",
+        "moviemax:gamepad-settings-changed",
         handler,
       );
   }, []);
@@ -2446,7 +2446,7 @@ export default function TVPage({
 
                 {/* Skip controls are injected directly into the webview DOM*/}
 
-                {/* AniSkip manual prompt, rendered in streambert UI, outside webview */}
+                {/* AniSkip manual prompt, rendered in moviemax UI, outside webview */}
                 {skipPrompt && (
                   <button
                     onClick={handleManualSkip}
@@ -2472,8 +2472,8 @@ export default function TVPage({
                       animation: "slideDown 0.2s ease",
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.background = "rgba(229,9,20,0.85)";
-                      e.currentTarget.style.borderColor = "rgba(229,9,20,0.5)";
+                      e.currentTarget.style.background = "rgba(47,123,245,0.85)";
+                      e.currentTarget.style.borderColor = "rgba(47,123,245,0.5)";
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.background = "rgba(0,0,0,0.72)";
@@ -2858,7 +2858,7 @@ const EpisodeCard = memo(function EpisodeCard({
               style={{
                 borderColor:
                   epDownload.status === "downloading"
-                    ? "rgba(229,9,20,0.5)"
+                    ? "rgba(47,123,245,0.5)"
                     : "rgba(72,199,116,0.5)",
                 color:
                   epDownload.status === "downloading"
@@ -2866,7 +2866,7 @@ const EpisodeCard = memo(function EpisodeCard({
                     : "#4caf50",
                 background:
                   epDownload.status === "downloading"
-                    ? "rgba(229,9,20,0.12)"
+                    ? "rgba(47,123,245,0.12)"
                     : "rgba(72,199,116,0.18)",
               }}
               onClick={(e) => {

@@ -1,4 +1,4 @@
-// -- Streambert main process entry point ---------------------------------------
+// -- MovieMax main process entry point ---------------------------------------
 // Responsible for: window creation, session setup, ad-blocking, scheduled
 // backup trigger, and app lifecycle. All heavy IPC logic lives in src/ipc/.
 
@@ -12,24 +12,35 @@ const {
 } = require("electron");
 const path = require("path");
 
-// -- RAM / performance flags ---------------------------------------------------
-// Low-RAM mode is ON by default. Disable it with STREAMBERT_LOW_RAM=0.
-if (process.env.STREAMBERT_LOW_RAM === undefined) {
-  process.env.STREAMBERT_LOW_RAM = "1";
+// -- No macOS keychain prompts -------------------------------------------------
+// Chromium normally keeps its cookie/safeStorage key in the macOS keychain
+// ("MovieMax Safe Storage"). The app is not signed with a Developer ID, so its
+// signature changes between builds and macOS asks for the keychain password
+// on launch. The mock keychain keeps everything inside the app's own data
+// folder, so no prompt is shown. Windows (DPAPI) never prompts, so it is left
+// as is. Must run before the app is ready.
+if (process.platform === "darwin") {
+  app.commandLine.appendSwitch("use-mock-keychain");
 }
-if (process.env.STREAMBERT_LOW_RAM === "1") {
+
+// -- RAM / performance flags ---------------------------------------------------
+// Low-RAM mode is ON by default. Disable it with MOVIEMAX_LOW_RAM=0.
+if (process.env.MOVIEMAX_LOW_RAM === undefined) {
+  process.env.MOVIEMAX_LOW_RAM = "1";
+}
+if (process.env.MOVIEMAX_LOW_RAM === "1") {
   app.commandLine.appendSwitch(
     "js-flags",
     "--max-old-space-size=256 --expose-gc",
   );
-  console.log("STREAMBERT_LOW_RAM mode on");
+  console.log("MOVIEMAX_LOW_RAM mode on");
   // Run the network stack in the browser process → one less utility process
   app.commandLine.appendSwitch("enable-features", "NetworkServiceInProcess2");
   // Cap disk cache and limit renderer processes
   app.commandLine.appendSwitch("disk-cache-size", String(80 * 1024 * 1024));
   app.commandLine.appendSwitch("renderer-process-limit", "3");
 } else {
-  console.log("STREAMBERT_LOW_RAM mode off");
+  console.log("MOVIEMAX_LOW_RAM mode off");
 }
 
 // -- Startup benchmark ---------------------------------------------------------
@@ -289,7 +300,7 @@ let sessionsConfigured = false;
 function buildCleanUserAgent() {
   return app.userAgentFallback
     .replace(/\s?Electron\/\S+/i, "")
-    .replace(/\s?streambert\/\S+/i, "")
+    .replace(/\s?moviemax\/\S+/i, "")
     .trim();
 }
 
@@ -488,17 +499,43 @@ function setupSession(playerSession, trailerSession) {
   setYoutubeConsentCookies(trailerSession);
 }
 
+// -- Splash screen (logo + "Dev by EM") shown while the main window loads ----
+const SPLASH_MIN_MS = 5000;
+
+function createSplash() {
+  const splash = new BrowserWindow({
+    // Same size as the main window, so the splash fills the app's footprint
+    width: 1400,
+    height: 900,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    movable: true,
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    show: false,
+    center: true,
+    webPreferences: { contextIsolation: true, nodeIntegration: false },
+  });
+  splash.loadFile(path.join(__dirname, "dist/splash.html"));
+  splash.once("ready-to-show", () => splash.show());
+  return splash;
+}
+
 function createWindow() {
+  const splash = createSplash();
+  const splashShownAt = Date.now();
   storageIpc.applySecretMigrationIfNeeded();
   downloadsIpc.loadDownloads();
   blockStats.loadBlockStats();
 
   mainWindow = new BrowserWindow({
+    show: false,
     width: 1400,
     height: 900,
     minWidth: 900,
     minHeight: 600,
-    backgroundColor: "#0a0a0a",
+    backgroundColor: "#05070d",
     icon:
       process.platform === "linux"
         ? path.join(__dirname, "public/sized/256x256.png")
@@ -514,7 +551,7 @@ function createWindow() {
       spellcheck: false,
       // Caps the renderer's V8 heap + exposes gc() for manual GC hints after navigation
       additionalArguments:
-        process.env.STREAMBERT_LOW_RAM === "1"
+        process.env.MOVIEMAX_LOW_RAM === "1"
           ? ["--js-flags=--max-old-space-size=256 --expose-gc"]
           : [],
     },
@@ -576,6 +613,22 @@ function createWindow() {
   });
 
   mainWindow.loadFile(path.join(__dirname, "dist/index.html"));
+
+  // Swap the splash for the main window once it is ready (after a short minimum)
+  mainWindow.once("ready-to-show", () => {
+    const wait = Math.max(0, SPLASH_MIN_MS - (Date.now() - splashShownAt));
+    setTimeout(() => {
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.show();
+      if (splash.isDestroyed()) return;
+      // Let the splash fade out (see body.out in splash.html), then close it
+      splash.webContents
+        .executeJavaScript('document.body.classList.add("out")')
+        .catch(() => {});
+      setTimeout(() => {
+        if (!splash.isDestroyed()) splash.destroy();
+      }, 380);
+    }, wait);
+  });
 
   // Trigger scheduled backup after load
   mainWindow.webContents.once("did-finish-load", () => {

@@ -1,6 +1,6 @@
 // localStorage-based persistence (works in both Vite dev and prod)
 
-const PREFIX = "streambert_";
+const PREFIX = "moviemax_";
 
 export const storage = {
   get(key) {
@@ -27,7 +27,7 @@ export const storage = {
       localStorage.removeItem(PREFIX + key);
     } catch {}
   },
-  // Remove all streambert_ keys (used by reset)
+  // Remove all moviemax_ keys (used by reset)
   clearAll() {
     try {
       Object.keys(localStorage)
@@ -193,9 +193,9 @@ export async function clearAppCaches() {
       await window.electron.clearAppCache();
     } catch {}
   }
-  localStorage.removeItem("streambert_anilistCache");
-  localStorage.removeItem("streambert_episodeGroupCache");
-  localStorage.removeItem("streambert_aniskipCache");
+  localStorage.removeItem("moviemax_anilistCache");
+  localStorage.removeItem("moviemax_episodeGroupCache");
+  localStorage.removeItem("moviemax_aniskipCache");
   for (const key of Object.keys(localStorage)) {
     if (key.startsWith("dlDur_")) localStorage.removeItem(key);
   }

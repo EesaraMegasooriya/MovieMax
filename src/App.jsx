@@ -90,9 +90,9 @@ export default function App() {
 
   // ── Player accent + subtitle lang ─────────────────────────────────────────
   // Computed once here and passed as a prop to MoviePage / TVPage so neither
-  // page needs to touch storage.  Refreshed via "streambert:player-settings-changed".
+  // page needs to touch storage.  Refreshed via "moviemax:player-settings-changed".
   const readPlayerSettings = () => {
-    const accentId = storage.get(STORAGE_KEYS.ACCENT_COLOR) || "red";
+    const accentId = storage.get(STORAGE_KEYS.ACCENT_COLOR) || "moviemax";
     const inPlayer = storage.get(STORAGE_KEYS.ACCENT_IN_PLAYER) !== false; // default true
     const accentHex = inPlayer
       ? (ACCENT_PRESETS.find((p) => p.id === accentId)?.color ?? null)
@@ -134,11 +134,11 @@ export default function App() {
   useEffect(() => {
     if (!window.electron?.getAppVersion) return;
     window.electron.getAppVersion().then((version) => {
-      const lastVersion = localStorage.getItem("streambert_lastVersion");
+      const lastVersion = localStorage.getItem("moviemax_lastVersion");
       if (lastVersion && lastVersion !== version) {
         clearAppCaches();
       }
-      localStorage.setItem("streambert_lastVersion", version);
+      localStorage.setItem("moviemax_lastVersion", version);
     });
   }, []);
 
@@ -161,8 +161,9 @@ export default function App() {
   // pill while checking, then either a result card or a brief "nothing new" message.
   useEffect(() => {
     if (!apiKeyLoaded) return;
+    // Opt-in: notifications trigger an OS permission prompt, so off by default
     const notifyPref = storage.get(STORAGE_KEYS.NOTIFY_NEW_EPISODE);
-    if (notifyPref === false || notifyPref === 0) return;
+    if (!notifyPref) return;
 
     let cancelled = false;
 
@@ -349,7 +350,8 @@ export default function App() {
     let mounted = true;
     secureStorage.get("apikey").then((val) => {
       if (!mounted) return;
-      setApiKey(val || null);
+      // Fall back to the token baked in at build time from .env (VITE_TMDB_TOKEN)
+      setApiKey(val || import.meta.env.VITE_TMDB_TOKEN || null);
       setApiKeyLoaded(true);
     });
     return () => {
@@ -364,6 +366,7 @@ export default function App() {
     window.electron.getPlatform().then((p) => {
       if (!mounted) return;
       setPlatform(p);
+      document.documentElement.setAttribute("data-platform", p);
       if (p === "win32" || p === "linux") {
         document.documentElement.setAttribute("data-win-titlebar", "1");
       }
@@ -460,7 +463,7 @@ export default function App() {
       // ── Desktop notification ──────────────────────
       if (
         update.status === "completed" &&
-        storage.get(STORAGE_KEYS.NOTIFY_DOWNLOAD_COMPLETE) !== false &&
+        storage.get(STORAGE_KEYS.NOTIFY_DOWNLOAD_COMPLETE) === true &&
         window.electron.showNotification
       ) {
         window.electron.showNotification({
@@ -562,25 +565,25 @@ export default function App() {
   // ── Sync librarySort when changed from Settings ───────────────────────────
   useEffect(() => {
     const handler = (e) => setLibrarySort(e.detail);
-    window.addEventListener("streambert:library-sort-changed", handler);
+    window.addEventListener("moviemax:library-sort-changed", handler);
     return () =>
-      window.removeEventListener("streambert:library-sort-changed", handler);
+      window.removeEventListener("moviemax:library-sort-changed", handler);
   }, []);
 
   // ── Re-fetch trending immediately when metadata language changes ──────────
   useEffect(() => {
     const handler = () => fetchTrending();
-    window.addEventListener("streambert:tmdb-lang-changed", handler);
+    window.addEventListener("moviemax:tmdb-lang-changed", handler);
     return () =>
-      window.removeEventListener("streambert:tmdb-lang-changed", handler);
+      window.removeEventListener("moviemax:tmdb-lang-changed", handler);
   }, [fetchTrending]);
 
   // ── Refresh player settings (accent + subtitle lang) after save ───────────
   useEffect(() => {
     const handler = () => setPlayerSettings(readPlayerSettings());
-    window.addEventListener("streambert:player-settings-changed", handler);
+    window.addEventListener("moviemax:player-settings-changed", handler);
     return () =>
-      window.removeEventListener("streambert:player-settings-changed", handler);
+      window.removeEventListener("moviemax:player-settings-changed", handler);
   }, []);
 
   // ── Discord Rich Presence: sync settings + connect/disconnect ─────────────
@@ -591,10 +594,10 @@ export default function App() {
 
   useEffect(() => {
     const handler = () => setDiscordSettings(readDiscordRpcSettings());
-    window.addEventListener("streambert:discord-rpc-settings-changed", handler);
+    window.addEventListener("moviemax:discord-rpc-settings-changed", handler);
     return () =>
       window.removeEventListener(
-        "streambert:discord-rpc-settings-changed",
+        "moviemax:discord-rpc-settings-changed",
         handler,
       );
   }, []);
@@ -630,10 +633,10 @@ export default function App() {
   }, [page, selected, watchingEpisode, discordSettings]);
   useEffect(() => {
     // Accent colour
-    const accent = storage.get(STORAGE_KEYS.ACCENT_COLOR) || "red";
+    const accent = storage.get(STORAGE_KEYS.ACCENT_COLOR) || "moviemax";
     applyAccentColor(accent);
     // Theme
-    const theme = storage.get(STORAGE_KEYS.THEME) || "dark";
+    const theme = storage.get(STORAGE_KEYS.THEME) || "midnight";
     const customVars = storage.get(STORAGE_KEYS.CUSTOM_THEME_VARS) || null;
     applyTheme(theme, customVars);
     // Font size
@@ -742,10 +745,10 @@ export default function App() {
   useEffect(() => {
     const handler = () =>
       setGamepadEnabled(storage.get(STORAGE_KEYS.GAMEPAD_ENABLED) !== false);
-    window.addEventListener("streambert:gamepad-settings-changed", handler);
+    window.addEventListener("moviemax:gamepad-settings-changed", handler);
     return () =>
       window.removeEventListener(
-        "streambert:gamepad-settings-changed",
+        "moviemax:gamepad-settings-changed",
         handler,
       );
   }, []);
@@ -1182,7 +1185,7 @@ export default function App() {
               left: 0,
               right: 0,
               zIndex: 9999,
-              background: "rgba(229,9,20,0.92)",
+              background: "rgba(47,123,245,0.92)",
               backdropFilter: "blur(8px)",
               display: "flex",
               alignItems: "center",

@@ -67,7 +67,7 @@ function SettingsSelect({ value, onChange, options, style }) {
           padding: "9px 14px",
           background: open ? "var(--surface3)" : "var(--surface2)",
           border: `1px solid ${open ? "var(--red)" : "var(--border)"}`,
-          boxShadow: open ? "0 0 0 3px rgba(229,9,20,0.12)" : "none",
+          boxShadow: open ? "0 0 0 3px rgba(47,123,245,0.12)" : "none",
           borderRadius: 8,
           color: "var(--text)",
           fontFamily: "var(--font-body)",
@@ -139,7 +139,7 @@ function SettingsSelect({ value, onChange, options, style }) {
                   borderRadius: 7,
                   cursor: "pointer",
                   color: active ? "var(--red)" : "var(--text)",
-                  background: active ? "rgba(229,9,20,0.10)" : "transparent",
+                  background: active ? "rgba(47,123,245,0.10)" : "transparent",
                   fontWeight: active ? 600 : 400,
                   transition: "background 0.1s, color 0.1s",
                   whiteSpace: "nowrap",
@@ -210,8 +210,8 @@ function ResetConfirmDialog({ onConfirm, onCancel }) {
             width: 52,
             height: 52,
             borderRadius: "50%",
-            background: "rgba(229,9,20,0.12)",
-            border: "1px solid rgba(229,9,20,0.3)",
+            background: "rgba(239,68,68,0.12)",
+            border: "1px solid rgba(239,68,68,0.3)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -247,7 +247,7 @@ function ResetConfirmDialog({ onConfirm, onCancel }) {
           />
           <br />
           <br />
-          <span style={{ color: "var(--red)" }}>
+          <span style={{ color: "var(--danger)" }}>
             {t("settings.common.cannotBeUndone")}
           </span>
         </div>
@@ -264,7 +264,7 @@ function ResetConfirmDialog({ onConfirm, onCancel }) {
             className="btn"
             style={{
               flex: 1,
-              background: "var(--red)",
+              background: "var(--danger)",
               color: "#fff",
               border: "none",
               fontWeight: 600,
@@ -317,8 +317,8 @@ function ConfirmDialog({
             width: 52,
             height: 52,
             borderRadius: "50%",
-            background: "rgba(229,9,20,0.12)",
-            border: "1px solid rgba(229,9,20,0.3)",
+            background: "rgba(239,68,68,0.12)",
+            border: "1px solid rgba(239,68,68,0.3)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -348,7 +348,7 @@ function ConfirmDialog({
           {description}
           <br />
           <br />
-          <span style={{ color: "var(--red)" }}>
+          <span style={{ color: "var(--danger)" }}>
             {t("settings.common.cannotBeUndone")}
           </span>
         </div>
@@ -364,7 +364,7 @@ function ConfirmDialog({
             className="btn"
             style={{
               flex: 1,
-              background: "var(--red)",
+              background: "var(--danger)",
               color: "#fff",
               border: "none",
               fontWeight: 600,
@@ -520,9 +520,9 @@ function CleanRow({
           style={
             danger
               ? {
-                  color: hovered ? "#fff" : "var(--red)",
-                  background: hovered ? "rgba(229,9,20,0.85)" : "transparent",
-                  borderColor: hovered ? "transparent" : "rgba(229,9,20,0.35)",
+                  color: hovered ? "#fff" : "var(--danger)",
+                  background: hovered ? "rgba(239,68,68,0.85)" : "transparent",
+                  borderColor: hovered ? "transparent" : "rgba(239,68,68,0.35)",
                   opacity: busy ? 0.5 : 1,
                   transition: "all 0.2s",
                 }
@@ -676,8 +676,8 @@ function VersionSection() {
               display: "inline-flex",
               alignItems: "center",
               gap: 6,
-              background: "rgba(229,9,20,0.12)",
-              border: "1px solid rgba(229,9,20,0.4)",
+              background: "rgba(47,123,245,0.12)",
+              border: "1px solid rgba(47,123,245,0.4)",
               color: "var(--red)",
               borderRadius: 8,
               padding: "6px 14px",
@@ -687,10 +687,10 @@ function VersionSection() {
               transition: "background 0.2s",
             }}
             onMouseEnter={(e) =>
-              (e.currentTarget.style.background = "rgba(229,9,20,0.22)")
+              (e.currentTarget.style.background = "rgba(47,123,245,0.22)")
             }
             onMouseLeave={(e) =>
-              (e.currentTarget.style.background = "rgba(229,9,20,0.12)")
+              (e.currentTarget.style.background = "rgba(47,123,245,0.12)")
             }
           >
             {t("settings.version.available", { version: result.latest })}
@@ -1188,7 +1188,7 @@ function BackupRestoreSection({ onRestored }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `streambert-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `moviemax-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -1296,7 +1296,7 @@ function BackupRestoreSection({ onRestored }) {
 function AppearanceSection() {
   const { t } = useTranslation();
   const [accent, setAccent] = useState(
-    () => storage.get(STORAGE_KEYS.ACCENT_COLOR) || "red",
+    () => storage.get(STORAGE_KEYS.ACCENT_COLOR) || "moviemax",
   );
   const [fontSize, setFontSize] = useState(
     () => storage.get(STORAGE_KEYS.FONT_SIZE) || "normal",
@@ -1314,7 +1314,7 @@ function AppearanceSection() {
     () => storage.get(STORAGE_KEYS.ACCENT_IN_PLAYER) !== false,
   );
   const [theme, setTheme] = useState(
-    () => storage.get(STORAGE_KEYS.THEME) || "dark",
+    () => storage.get(STORAGE_KEYS.THEME) || "midnight",
   );
   const [customVars, setCustomVars] = useState(
     () =>
@@ -1325,8 +1325,8 @@ function AppearanceSection() {
 
   // Remember the committed (saved) values to revert on unmount if unsaved
   const committedRef = useRef({
-    accent: storage.get(STORAGE_KEYS.ACCENT_COLOR) || "red",
-    theme: storage.get(STORAGE_KEYS.THEME) || "dark",
+    accent: storage.get(STORAGE_KEYS.ACCENT_COLOR) || "moviemax",
+    theme: storage.get(STORAGE_KEYS.THEME) || "midnight",
     customVars: storage.get(STORAGE_KEYS.CUSTOM_THEME_VARS) || {
       ...DEFAULT_CUSTOM_VARS,
     },
@@ -1367,7 +1367,7 @@ function AppearanceSection() {
     storage.set(STORAGE_KEYS.COMPACT_MODE, compact ? 1 : 0);
     storage.set(STORAGE_KEYS.REDUCE_ANIMATIONS, noAnim ? 1 : 0);
     storage.set(STORAGE_KEYS.GAMEPAD_ENABLED, gamepadEnabled);
-    window.dispatchEvent(new CustomEvent("streambert:gamepad-settings-changed"));
+    window.dispatchEvent(new CustomEvent("moviemax:gamepad-settings-changed"));
     storage.set(STORAGE_KEYS.THEME, theme);
     if (theme === "custom") {
       storage.set(STORAGE_KEYS.CUSTOM_THEME_VARS, customVars);
@@ -1384,7 +1384,7 @@ function AppearanceSection() {
     savedRef.current = true;
     committedRef.current = { accent, theme, customVars };
     // Notify App.jsx so playerSettings prop (accent + lang) is refreshed
-    window.dispatchEvent(new CustomEvent("streambert:player-settings-changed"));
+    window.dispatchEvent(new CustomEvent("moviemax:player-settings-changed"));
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -1753,7 +1753,7 @@ function LibraryPrivacySection() {
     storage.set(STORAGE_KEYS.LIBRARY_SORT, sort);
     storage.set(STORAGE_KEYS.HISTORY_ENABLED, historyEnabled ? 1 : 0);
     window.dispatchEvent(
-      new CustomEvent("streambert:library-sort-changed", { detail: sort }),
+      new CustomEvent("moviemax:library-sort-changed", { detail: sort }),
     );
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
@@ -1822,8 +1822,8 @@ function LibraryPrivacySection() {
               marginTop: 12,
               fontSize: 13,
               color: "var(--red)",
-              background: "rgba(229,9,20,0.08)",
-              border: "1px solid rgba(229,9,20,0.2)",
+              background: "rgba(47,123,245,0.08)",
+              border: "1px solid rgba(47,123,245,0.2)",
               borderRadius: 8,
               padding: "10px 14px",
             }}
@@ -1977,7 +1977,7 @@ function TmdbLanguageSection() {
     // Clear in-memory cache
     clearTmdbCache();
     // Notify App.jsx to re-fetch trending data immediately.
-    window.dispatchEvent(new CustomEvent("streambert:tmdb-lang-changed"));
+    window.dispatchEvent(new CustomEvent("moviemax:tmdb-lang-changed"));
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -2068,7 +2068,7 @@ function SubtitleSettingsSection() {
     secureStorage.set(STORAGE_KEYS.SUBDL_API_KEY, subdlApiKey.trim());
     secureStorage.set(STORAGE_KEYS.WYZIE_API_KEY, wyzieApiKey.trim());
     // refresh playerSettings prop (subtitle lang)
-    window.dispatchEvent(new CustomEvent("streambert:player-settings-changed"));
+    window.dispatchEvent(new CustomEvent("moviemax:player-settings-changed"));
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -2379,11 +2379,11 @@ function SubtitleSettingsSection() {
 function NotificationsSection() {
   const { t } = useTranslation();
   const [notifyDownload, setNotifyDownload] = useState(
-    () => storage.get(STORAGE_KEYS.NOTIFY_DOWNLOAD_COMPLETE) !== false,
+    () => storage.get(STORAGE_KEYS.NOTIFY_DOWNLOAD_COMPLETE) === true,
   );
   const [notifyEpisode, setNotifyEpisode] = useState(() => {
     const stored = storage.get(STORAGE_KEYS.NOTIFY_NEW_EPISODE);
-    return stored === null || stored === undefined ? true : !!stored;
+    return !!stored;
   });
   const [saved, setSaved] = useState(false);
 
@@ -2499,7 +2499,7 @@ function DiscordRpcSection() {
     storage.set(STORAGE_KEYS.DISCORD_RPC_SHOW_TIMESTAMP, showTimestamp);
     storage.set(STORAGE_KEYS.DISCORD_RPC_SHOW_BUTTON, showButton);
     window.dispatchEvent(
-      new CustomEvent("streambert:discord-rpc-settings-changed"),
+      new CustomEvent("moviemax:discord-rpc-settings-changed"),
     );
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
@@ -2630,7 +2630,7 @@ function SectionGroupHeader({ title, subtitle }) {
           {title}
         </div>
         <div
-          style={{ flex: 1, height: 1, background: "rgba(229,9,20,0.18)" }}
+          style={{ flex: 1, height: 1, background: "rgba(47,123,245,0.18)" }}
         />
       </div>
       {subtitle && (
@@ -2835,6 +2835,20 @@ const SECTION_NAV = [
       "wipe",
       "progress",
       "factory",
+    ],
+  },
+  {
+    id: "about",
+    labelKey: "settings.nav.about",
+    icon: "ℹ",
+    keywords: [
+      "about",
+      "credits",
+      "developer",
+      "eesara",
+      "version",
+      "license",
+      "moviemax",
     ],
   },
 ];
@@ -3094,7 +3108,7 @@ function SettingsTopBar({ sectionRefs, contentRef }) {
                 border: `1px solid ${noMatch ? "#ff3860" : "var(--red)"}`,
                 borderRadius: 8,
                 padding: "5px 8px 5px 12px",
-                boxShadow: `0 0 0 3px ${noMatch ? "rgba(255,56,96,0.1)" : "rgba(229,9,20,0.1)"}`,
+                boxShadow: `0 0 0 3px ${noMatch ? "rgba(255,56,96,0.1)" : "rgba(47,123,245,0.1)"}`,
                 transition: "border-color 0.15s, box-shadow 0.15s",
               }}
             >
@@ -3330,7 +3344,7 @@ function SettingsTopBar({ sectionRefs, contentRef }) {
               gap: 8,
               background: navOpen ? "var(--surface3)" : "var(--surface2)",
               border: `1px solid ${navOpen ? "var(--red)" : "var(--border)"}`,
-              boxShadow: navOpen ? "0 0 0 3px rgba(229,9,20,0.1)" : "none",
+              boxShadow: navOpen ? "0 0 0 3px rgba(47,123,245,0.1)" : "none",
               borderRadius: 8,
               padding: "6px 14px",
               fontSize: 13,
@@ -3494,6 +3508,7 @@ export default function SettingsPage({
   const secLibrary = useRef(null);
   const secBackup = useRef(null);
   const secStorage = useRef(null);
+  const secAbout = useRef(null);
 
   const sectionRefs = {
     updates: secUpdates,
@@ -3507,6 +3522,7 @@ export default function SettingsPage({
     library: secLibrary,
     backup: secBackup,
     storage: secStorage,
+    about: secAbout,
   };
 
   // Ref for find-in-page search scope
@@ -4300,7 +4316,7 @@ export default function SettingsPage({
                       marginTop: 1,
                       boxShadow:
                         introSkipMode === value
-                          ? "0 0 0 3px rgba(229,9,20,0.18)"
+                          ? "0 0 0 3px rgba(47,123,245,0.18)"
                           : "none",
                       transition: "all 0.15s",
                       display: "flex",
@@ -4410,7 +4426,7 @@ export default function SettingsPage({
               </div>
             )}
             {!downloadPath && (
-              <div style={{ marginTop: 10, fontSize: 13, color: "var(--red)" }}>
+              <div style={{ marginTop: 10, fontSize: 13, color: "var(--danger)" }}>
                 {t("settings.downloads.noFolder")}
               </div>
             )}
@@ -4562,7 +4578,7 @@ export default function SettingsPage({
             <div
               style={{
                 padding: "22px 24px",
-                background: "rgba(229,9,20,0.03)",
+                background: "rgba(239,68,68,0.03)",
               }}
             >
               <div
@@ -4591,9 +4607,9 @@ export default function SettingsPage({
                         fontSize: 10,
                         fontWeight: 700,
                         letterSpacing: 1,
-                        color: "var(--red)",
-                        background: "rgba(229,9,20,0.12)",
-                        border: "1px solid rgba(229,9,20,0.25)",
+                        color: "var(--danger)",
+                        background: "rgba(239,68,68,0.12)",
+                        border: "1px solid rgba(239,68,68,0.25)",
                         padding: "2px 7px",
                         borderRadius: 4,
                         textTransform: "uppercase",
@@ -4619,13 +4635,13 @@ export default function SettingsPage({
                     onMouseEnter={() => setResetHovered(true)}
                     onMouseLeave={() => setResetHovered(false)}
                     style={{
-                      color: resetHovered ? "#fff" : "var(--red)",
+                      color: resetHovered ? "#fff" : "var(--danger)",
                       background: resetHovered
-                        ? "rgba(229,9,20,0.85)"
-                        : "rgba(229,9,20,0.08)",
+                        ? "rgba(239,68,68,0.85)"
+                        : "rgba(239,68,68,0.08)",
                       border: resetHovered
                         ? "1px solid transparent"
-                        : "1px solid rgba(229,9,20,0.3)",
+                        : "1px solid rgba(239,68,68,0.3)",
                       transition: "all 0.2s",
                     }}
                   >
@@ -4636,7 +4652,59 @@ export default function SettingsPage({
             </div>
           </div>
         </div>
+
+        {/* ══════════════════════════════════════════════════════════════════ */}
+        {/* GROUP: ABOUT                                                       */}
+        {/* ══════════════════════════════════════════════════════════════════ */}
+        <div ref={secAbout} style={{ scrollMarginTop: 80, marginTop: 48 }}>
+          <SectionGroupHeader
+            title={t("settings.groups.about.title")}
+            subtitle={t("settings.groups.about.subtitle")}
+          />
+          <AboutSection />
+        </div>
       </div>
     </>
+  );
+}
+
+// ── About ─────────────────────────────────────────────────────────────────────
+function AboutSection() {
+  const { t } = useTranslation();
+  const [version, setVersion] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+    window.electron
+      ?.getAppVersion?.()
+      .then((v) => mounted && setVersion(v))
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  return (
+    <div className="about-card">
+      <img className="about-logo" src="./logo.png" alt="" />
+      <div className="about-body">
+        <div className="about-name">MovieMax</div>
+        {version && (
+          <div className="about-version">
+            {t("settings.about.version", { version })}
+          </div>
+        )}
+        <p className="about-tagline">{t("settings.about.tagline")}</p>
+        <div className="about-credit">
+          <span className="about-credit-label">
+            {t("settings.about.developedBy")}
+          </span>
+          <span className="about-credit-name">Eesara</span>
+        </div>
+        <p className="about-legal">
+          © {new Date().getFullYear()} Eesara · {t("settings.about.basedOn")}
+        </p>
+      </div>
+    </div>
   );
 }

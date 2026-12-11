@@ -47,19 +47,19 @@
 }
 
 :root {
-    --bg: #0a0a0a;
-    --surface: #111111;
-    --surface2: #1a1a1a;
-    --surface3: #222222;
-    --border: #2a2a2a;
-    --red: #e50914;
-    --red2: #ff1a24;
-    --red-dim: rgba(229, 9, 20, 0.15);
-    --red-glow: 0 0 30px rgba(229, 9, 20, 0.3);
+    --bg: #05070d;
+    --surface: #0a0f1c;
+    --surface2: #101828;
+    --surface3: #172136;
+    --border: #1f2b45;
+    --red: #2f7bf5;
+    --red2: #5aa2ff;
+    --red-dim: rgba(47, 123, 245, 0.15);
+    --red-glow: 0 0 30px rgba(47, 123, 245, 0.3);
     --gold: #c8a84b;
-    --text: #f0f0f0;
-    --text2: #c0c0c0;
-    --text3: #909090;
+    --text: #eef3ff;
+    --text2: #b6c3dd;
+    --text3: #7b89a8;
     --sidebar: 72px;
     --radius: 8px;
     --font-display: "Bebas Neue", sans-serif;
@@ -125,12 +125,12 @@ body,
     width: 100%;
     height: 100%;
     display: block;
-    filter: drop-shadow(0 0 8px rgba(229, 9, 20, 0.5));
+    filter: drop-shadow(0 0 8px rgba(47, 123, 245, 0.5));
     transition: filter 0.2s;
 }
 
 .sidebar-logo:hover img {
-    filter: drop-shadow(0 0 16px rgba(229, 9, 20, 0.8));
+    filter: drop-shadow(0 0 16px rgba(47, 123, 245, 0.8));
 }
 
 .sidebar-sep {
@@ -1503,7 +1503,7 @@ body.no-anim *::after {
     width: 80px;
     height: 80px;
     margin: 0 auto 20px;
-    filter: drop-shadow(0 0 20px rgba(229, 9, 20, 0.6));
+    filter: drop-shadow(0 0 20px rgba(47, 123, 245, 0.6));
 }
 
 .apikey-title {
@@ -1748,7 +1748,7 @@ body.no-anim *::after {
 .tag-red {
     background: var(--red-dim);
     color: var(--red);
-    border: 1px solid rgba(229, 9, 20, 0.3);
+    border: 1px solid rgba(47, 123, 245, 0.3);
 }
 
 a {
@@ -1798,7 +1798,7 @@ kbd {
 }
 
 .player-overlay-btn:hover {
-    background: rgba(229, 9, 20, 0.85);
+    background: rgba(47, 123, 245, 0.85);
     border-color: var(--red);
 }
 
@@ -2094,8 +2094,8 @@ kbd {
 }
 
 .dl-card-active {
-    border-color: rgba(229, 9, 20, 0.3);
-    background: rgba(229, 9, 20, 0.04);
+    border-color: rgba(47, 123, 245, 0.3);
+    background: rgba(47, 123, 245, 0.04);
 }
 
 /* ── Watched badge on poster cards ─────────────────────────────────────── */
@@ -2227,14 +2227,14 @@ kbd {
 }
 
 .saved-thumb.drag-over {
-    outline: 2px solid var(--accent, #e50914);
+    outline: 2px solid var(--accent, #2f7bf5);
     outline-offset: 2px;
     border-radius: 4px;
 }
 
 /* Controller navigation focus ring — added/removed by gamepadSpatialNav.js */
 .gamepad-focused {
-    outline: 3px solid var(--accent, #e50914) !important;
+    outline: 3px solid var(--accent, #2f7bf5) !important;
     outline-offset: 3px;
     border-radius: var(--radius, 6px);
     transition: outline-offset 0.12s ease;
@@ -2511,7 +2511,7 @@ kbd {
 .close-confirm-modal {
     width: 420px;
     background: var(--surface);
-    border: 1px solid rgba(229, 9, 20, 0.4);
+    border: 1px solid rgba(47, 123, 245, 0.4);
     border-radius: 16px;
     padding: 36px 32px 28px;
     display: flex;
@@ -2519,9 +2519,9 @@ kbd {
     align-items: center;
     gap: 16px;
     box-shadow:
-        0 0 0 1px rgba(229, 9, 20, 0.15),
+        0 0 0 1px rgba(47, 123, 245, 0.15),
         0 32px 60px color-mix(in srgb, var(--bg) 70%, transparent),
-        0 0 60px rgba(229, 9, 20, 0.08);
+        0 0 60px rgba(47, 123, 245, 0.08);
     animation: slideUp 0.2s ease;
 }
 
@@ -2533,13 +2533,13 @@ kbd {
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    background: rgba(229, 9, 20, 0.12);
-    border: 1.5px solid rgba(229, 9, 20, 0.5);
+    background: rgba(47, 123, 245, 0.12);
+    border: 1.5px solid rgba(47, 123, 245, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--red);
-    box-shadow: 0 0 24px rgba(229, 9, 20, 0.2);
+    box-shadow: 0 0 24px rgba(47, 123, 245, 0.2);
 }
 
 .close-confirm-icon-ring svg {
@@ -2627,8 +2627,8 @@ kbd {
 }
 
 .age-rating-badge--restricted {
-    background: rgba(229, 9, 20, 0.15);
-    border-color: rgba(229, 9, 20, 0.4);
+    background: rgba(47, 123, 245, 0.15);
+    border-color: rgba(47, 123, 245, 0.4);
     color: #ff6b6b;
 }
 
@@ -2698,8 +2698,8 @@ kbd {
 }
 
 .card-age-badge--restricted {
-    background: rgba(229, 9, 20, 0.82);
-    border-color: rgba(229, 9, 20, 0.6);
+    background: rgba(47, 123, 245, 0.82);
+    border-color: rgba(47, 123, 245, 0.6);
     color: #fff;
 }
 
@@ -2719,8 +2719,8 @@ kbd {
 }
 
 .age-rating-pill--restricted {
-    background: rgba(229, 9, 20, 0.12);
-    border-color: rgba(229, 9, 20, 0.45);
+    background: rgba(47, 123, 245, 0.12);
+    border-color: rgba(47, 123, 245, 0.45);
     color: #ff6b6b;
 }
 
@@ -2861,7 +2861,7 @@ kbd {
     border: 1px solid var(--red);
     border-radius: 8px;
     padding: 6px 10px 6px 12px;
-    box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.1);
+    box-shadow: 0 0 0 3px rgba(47, 123, 245, 0.1);
     margin-bottom: 12px;
     max-width: 520px;
 }
@@ -3187,7 +3187,7 @@ kbd {
 
 .dl-card__bar-fill--active {
     background: var(--red);
-    box-shadow: 0 0 8px rgba(229, 9, 20, 0.6);
+    box-shadow: 0 0 8px rgba(47, 123, 245, 0.6);
 }
 
 .dl-card__log {

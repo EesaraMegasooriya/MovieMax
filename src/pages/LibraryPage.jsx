@@ -30,9 +30,9 @@ export default function LibraryPage({
   );
   useEffect(() => {
     const handler = (e) => setSort(e.detail);
-    window.addEventListener("streambert:library-sort-changed", handler);
+    window.addEventListener("moviemax:library-sort-changed", handler);
     return () =>
-      window.removeEventListener("streambert:library-sort-changed", handler);
+      window.removeEventListener("moviemax:library-sort-changed", handler);
   }, []);
 
 

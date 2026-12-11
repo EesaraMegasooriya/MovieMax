@@ -4,6 +4,14 @@
 
 export const ACCENT_PRESETS = [
   {
+    id: "moviemax",
+    label: "MovieMax Blue",
+    color: "#2f7bf5",
+    color2: "#5aa2ff",
+    dim: "rgba(47,123,245,0.15)",
+    glow: "0 0 30px rgba(47,123,245,0.35)",
+  },
+  {
     id: "red",
     label: "Red",
     color: "#e50914",
@@ -70,6 +78,21 @@ export function applyAccentColor(presetId) {
  * The accent colour (--red / --red2 / ...) is applied via applyAccentColor.
  */
 export const THEME_PRESETS = [
+  {
+    id: "midnight",
+    label: "Midnight",
+    description: "MovieMax blue and black",
+    vars: {
+      "--bg": "#05070d",
+      "--surface": "#0a0f1c",
+      "--surface2": "#101828",
+      "--surface3": "#172136",
+      "--border": "#1f2b45",
+      "--text": "#eef3ff",
+      "--text2": "#b6c3dd",
+      "--text3": "#7b89a8",
+    },
+  },
   {
     id: "dark",
     label: "Dark",
@@ -155,14 +178,14 @@ export const THEME_PRESETS = [
 
 /** Default custom theme vars (used when user first opens the custom editor). */
 export const DEFAULT_CUSTOM_VARS = {
-  "--bg": "#0a0a0a",
-  "--surface": "#111111",
-  "--surface2": "#1a1a1a",
-  "--surface3": "#222222",
-  "--border": "#2a2a2a",
-  "--text": "#f0f0f0",
-  "--text2": "#c0c0c0",
-  "--text3": "#909090",
+  "--bg": "#05070d",
+  "--surface": "#0a0f1c",
+  "--surface2": "#101828",
+  "--surface3": "#172136",
+  "--border": "#1f2b45",
+  "--text": "#eef3ff",
+  "--text2": "#b6c3dd",
+  "--text3": "#7b89a8",
 };
 
 /**

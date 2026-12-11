@@ -59,7 +59,7 @@
       "a18": "18 — Adults only (NC-17 / FSK 18)"
     },
     "reset": {
-      "title": "RESET STREAMBERT?",
+      "title": "RESET MOVIEMAX?",
       "description": "This will permanently delete all your settings, watch history, saved titles, progress data, and cached data. Your downloaded video files will <hl>not</hl> be deleted.",
       "confirm": "Yes, Reset Everything"
     },
@@ -122,7 +122,7 @@
     },
     "page": {
       "title": "SETTINGS",
-      "subtitle": "App configuration for Streambert"
+      "subtitle": "App configuration for MovieMax"
     },
     "nav": {
       "updates": "Updates & API",
@@ -135,7 +135,8 @@
       "interface": "Interface",
       "library": "Library",
       "backup": "Backup",
-      "storage": "Storage & Data"
+      "storage": "Storage & Data",
+      "about": "About"
     },
     "topBar": {
       "searchPlaceholder": "Search on this page…",
@@ -191,7 +192,17 @@
       "storage": {
         "title": "Storage & Data",
         "subtitle": "Clear cache, watch progress, downloads, or reset the entire app"
+      },
+      "about": {
+        "title": "About",
+        "subtitle": "Version and credits"
       }
+    },
+    "about": {
+      "version": "Version {{version}}",
+      "tagline": "Your movies and shows, all in one place.",
+      "developedBy": "Designed & developed by",
+      "basedOn": "Built on the open-source Streambert project (GPL-3.0)."
     },
     "general": {
       "tmdbTitle": "TMDB Read Access Token",
@@ -270,7 +281,7 @@
     },
     "downloads": {
       "folderTitle": "Download Folder",
-      "folderDesc": "Downloaded videos will be saved here. Make sure the folder exists and Streambert has write access to it.",
+      "folderDesc": "Downloaded videos will be saved here. Make sure the folder exists and MovieMax has write access to it.",
       "browse": "Browse …",
       "noFolder": "⚠ No download folder set - videos cannot be downloaded until you set one."
     },
@@ -288,15 +299,15 @@
       "enableLabel": "Enable Discord Rich Presence",
       "enableDesc": "Connects to your local Discord client and updates your status automatically.",
       "coverLabel": "Show cover art",
-      "coverDesc": "Uses the movie/show poster as the large image. When off, only the Streambert icon is shown.",
+      "coverDesc": "Uses the movie/show poster as the large image. When off, only the MovieMax icon is shown.",
       "timeLabel": "Show elapsed time",
       "timeDesc": "Displays how long you've been on the current title's page.",
       "buttonLabel": "Show GitHub button",
-      "buttonDesc": "Adds a button linking to the Streambert GitHub repository."
+      "buttonDesc": "Adds a button linking to the MovieMax GitHub repository."
     },
     "storage": {
       "installTitle": "Install Location",
-      "installDesc": "Opens the folder where Streambert is installed.",
+      "installDesc": "Opens the folder where MovieMax is installed.",
       "openFolder": "Open Folder",
       "clearCacheTitle": "Clear Cache",
       "clearCacheDesc": "Removes temporary browser cache, shader cache, and service worker data from all internal sessions (main, video player, trailer). Does not affect your personal data or settings.",
@@ -310,10 +321,10 @@
       "progressConfirmDesc": "This will permanently delete all watch history, continue-watching progress, and watched/completed markings for all movies and series.",
       "progressConfirmBtn": "Yes, Clear Everything",
       "deleteTitle": "Delete All Downloads",
-      "deleteDesc": "Permanently deletes all video files that were downloaded through Streambert and removes them from the download list. Only files downloaded through the app will be deleted, nothing else in your folder is touched.",
+      "deleteDesc": "Permanently deletes all video files that were downloaded through MovieMax and removes them from the download list. Only files downloaded through the app will be deleted, nothing else in your folder is touched.",
       "deleteAll": "Delete All",
       "deleteConfirmTitle": "DELETE ALL DOWNLOADS?",
-      "deleteConfirmDesc": "This will permanently delete all video files downloaded through Streambert and remove them from the download list.",
+      "deleteConfirmDesc": "This will permanently delete all video files downloaded through MovieMax and remove them from the download list.",
       "deleteConfirmBtn": "Yes, Delete All",
       "allRemoved": "✓ All downloads removed",
       "removedFiles_one": "✓ Removed {{count}} file",
@@ -321,12 +332,16 @@
       "couldNotDelete": "({{errors}} could not be deleted)",
       "resetApp": "Reset App",
       "irreversible": "Irreversible",
-      "resetDesc": "Completely resets Streambert to factory defaults, clears all settings, API Token, saved library, watch history/progress, and all cached data. Your downloaded video files will not be touched."
+      "resetDesc": "Completely resets MovieMax to factory defaults, clears all settings, API Token, saved library, watch history/progress, and all cached data. Your downloaded video files will not be touched."
     },
     "appearance": {
       "title": "Appearance",
       "theme": "Theme",
       "themes": {
+        "midnight": {
+          "label": "Midnight",
+          "description": "MovieMax blue and black"
+        },
         "dark": {
           "label": "Dark",
           "description": "Default dark theme"
@@ -353,6 +368,7 @@
         }
       },
       "accents": {
+        "moviemax": "MovieMax Blue",
         "red": "Red",
         "blue": "Blue",
         "purple": "Purple",
@@ -400,7 +416,7 @@
     },
     "startPage": {
       "title": "Start Page",
-      "description": "Choose which page opens when you launch Streambert.",
+      "description": "Choose which page opens when you launch MovieMax.",
       "home": "🏠  Home",
       "history": "🕐  Library / History",
       "downloads": "⬇  Downloads"
@@ -507,7 +523,7 @@
       "retry": "Retry"
     },
     "updateBanner": {
-      "available": "Streambert v{{version}} is available!",
+      "available": "MovieMax v{{version}} is available!",
       "install": "Install Update"
     },
     "episodeCheck": {

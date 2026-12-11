@@ -4,3 +4,8 @@ download_config.ini
 dist/
 *.zip
 *secret.txt
+
+.env
+.env.local
+releases/
+.DS_Store

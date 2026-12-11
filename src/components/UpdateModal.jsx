@@ -849,7 +849,7 @@ export default function UpdateModal({
                   style={{
                     background: canInstall
                       ? "var(--red)"
-                      : "rgba(229,9,20,0.3)",
+                      : "rgba(47,123,245,0.3)",
                     color: "#fff",
                     border: "none",
                     fontWeight: 600,

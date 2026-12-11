@@ -66,7 +66,7 @@ export default function WindowTitlebar() {
           textOverflow: "ellipsis",
         }}
       >
-        STREAMBERT
+        MOVIEMAX
       </div>
 
       {/* Window control buttons, NOT draggable */}
@@ -139,7 +139,7 @@ export default function WindowTitlebar() {
         {/* Close */}
         <TitlebarBtn
           onClick={close}
-          hoverBg="rgba(229,9,20,0.85)"
+          hoverBg="#e81123"
           title="Close"
         >
           <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
