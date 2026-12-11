@@ -6,8 +6,8 @@ import { storage, STORAGE_KEYS, isElectron } from "./storage";
 
 // Small badge shown as the "small_image" next to the cover.
 const APP_ICON_URL =
-  "https://raw.githubusercontent.com/truelockmc/streambert/main/public/icon.png";
-const GITHUB_URL = "https://github.com/truelockmc/streambert";
+  "https://raw.githubusercontent.com/EesaraMegasooriya/MovieMax/main/public/icon.png";
+const GITHUB_URL = "https://github.com/EesaraMegasooriya/MovieMax";
 
 export function readDiscordRpcSettings() {
   return {

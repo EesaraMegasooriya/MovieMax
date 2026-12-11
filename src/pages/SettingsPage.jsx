@@ -2213,7 +2213,7 @@ function SubtitleSettingsSection() {
                 }}
                 onClick={() =>
                   window.electron?.openExternal(
-                    "https://codeberg.org/truelockmc/streambert/src/branch/main/wyzie-tutorial.md",
+                    "https://github.com/EesaraMegasooriya/MovieMax/blob/main/wyzie-tutorial.md",
                   )
                 }
               >

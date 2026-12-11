@@ -24,20 +24,12 @@ const TRUSTED_UPDATE_SOURCES = [
     origin: "https://github.com",
     // Must match the full repo path so an attacker can't use
     // a different repo on github.com to serve a malicious binary.
-    pathPrefix: "/truelockmc/streambert/releases/download/",
+    pathPrefix: "/EesaraMegasooriya/MovieMax/releases/download/",
     redirectHosts: [
       "github.com",
       "objects.githubusercontent.com",
       "release-assets.githubusercontent.com",
     ],
-  },
-  {
-    id: "codeberg",
-    origin: "https://codeberg.org",
-    // Codeberg (Gitea) release assets are served from /attachments/<uuid>.
-    // The UUID is random and unguessable.
-    pathPrefix: "/attachments/",
-    redirectHosts: ["codeberg.org"],
   },
 ];
 

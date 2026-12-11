@@ -1,262 +1,107 @@
-[![Downloads@latest](https://img.shields.io/github/downloads/truelockmc/streambert/latest/total?style=for-the-badge)](https://codeberg.org/truelockmc/streambert/releases/latest/)
-[![Release Version Badge](https://img.shields.io/github/v/release/truelockmc/streambert?style=for-the-badge)](https://github.com/truelockmc/streambert/releases)
-[![Issues Badge](https://img.shields.io/github/issues/truelockmc/streambert?style=for-the-badge)](https://github.com/truelockmc/streambert/issues)
-[![Closed Issues Badge](https://img.shields.io/github/issues-closed/truelockmc/streambert?color=%238256d0&style=for-the-badge)](https://github.com/truelockmc/streambert/issues?q=is%3Aissue+is%3Aclosed)<br>
+<p align="center">
+  <img src="public/logo.png" alt="MovieMax" width="120" />
+</p>
 
-[![GitHub](https://img.shields.io/badge/GitHub-truelockmc%2Fstreambert-181717?style=for-the-badge&logo=github)](https://github.com/truelockmc/streambert)
-[![Codeberg](https://img.shields.io/badge/Codeberg-truelockmc%2Fstreambert-2185D0?style=for-the-badge&logo=codeberg)](https://codeberg.org/truelockmc/streambert)
-[![AUR Version](https://img.shields.io/aur/version/streambert-bin?style=for-the-badge&logo=archlinux)](https://aur.archlinux.org/packages/streambert-bin)
-# Streambert
-A cross-platform Electron Desktop App to stream and download any Movie, TV Series or Anime in the World. Zero Ads and Tracking[*](#privacy-disclaimer) <br></br>
-<a href="https://trendshift.io/repositories/31115" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/31115" alt="truelockmc%2Fstreambert | Trendshift" width="250" height="55"/></a>
+<h1 align="center">MovieMax</h1>
 
-![Logo](public/logo.svg)
+<p align="center">
+  Stream and download movies, TV series and anime on Mac and Windows.<br/>
+  Free, with built-in ad &amp; tracker blocking and <b>Sinhala subtitles</b>.
+</p>
 
-[Installation](#requirements)
-
-## Why Streambert?
-- 🎦 **Streaming:** Stream any Movie, Anime or TV Series from around the World.
-- 📥 **Downloading:** Download anything you want to watch.
-- 📃 **Subtitles:** Download and manage Subtitles.
-- ⚙️ **Customizability:** Customize the Interface and Features to your unique needs.
-- 📚 **Library:** Track what you watched, save stuff you want to watch and manage your Downloads.
-- ✨ **Trending:** Discover new things to Watch every Day.
-- 🛡️ **Privacy:** Completely Ads and Tracker free, forever.
-- ⚡ **Speed:** Stream faster than any Browser can, download with multithreading.
-
-![Explore new Stuff](screenshots/trending.png)
-![Watch TV Series](screenshots/series.png)
-![Watch Movies](screenshots/movie.png)
-![Watch Anime](screenshots/anime.png)
-![Without any Ads or Trackers](screenshots/adblock.png)
-![Customize](screenshots/customize-1.png)
-![Customize](screenshots/customize-2.png)
-![Download Subtitles](screenshots/subs.png)
-![Download Everything](screenshots/download.png)
----
-[![Stargazers](https://reporoster.com/stars/dark/truelockmc/streambert)](https://github.com/truelockmc/streambert/stargazers)
----
-## Streaming
-The Application gets video streams from different hosters/aggregators, see [PLAYER_SOURCES](src/utils/api.js). <br></br>
-It fetches Information for Images, Info Texts, Search and Homepage from [tmdb](https://www.themoviedb.org/).
+<p align="center">
+  <a href="https://github.com/EesaraMegasooriya/MovieMax/releases/latest"><b>⬇ Download the latest version</b></a>
+</p>
 
 ---
 
-## Downloading
-You can download those Video Streams because the Program sources Links to their .m3u8 Playlist Files ([similar to this Browser Extension](https://addons.mozilla.org/en-US/firefox/addon/m3u8-link-finder/)). <br></br>
-Once you click 'Download' these Links are used to download the Full Movie/TV Episode using [this Program](https://github.com/truelockmc/vid-dl-cli-only). You can then watch them In-App or take the Files on any Storage Medium you want.
+## Features
 
----
+- **Movies, TV series and anime** with a clean blue-and-black interface
+- **Sinhala subtitles (සිංහල)**: one button finds Sinhala subtitles online, or load your own `.srt` / `.vtt` / `.ass` file (e.g. from Baiscope or Cineru)
+  - Change text size, colour, background, position and timing
+  - Works while streaming and with downloaded videos
+- **English subtitles** on by default
+- **Downloads**: save movies and episodes to watch offline
+- **Built-in ad and tracker blocking**
+- **Library and history**: continue watching where you left off
 
-## Anime
-You can also watch Anime, the App checks if a Movie or Series is an Anime and then sources its Metadata from [AniList](https://anilist.co/) instead of [tmdb](https://www.themoviedb.org/). <br></br>
-Media Files for Animes are scraped from AllManga.to (i stole this mechanic from [ani-cli](https://github.com/pystardust/ani-cli)). The App directly gets .mp4 Files and doesnt evem show you the AllManga website, you can also download these Files, just like any other Content.
+## Download
 
+Go to the [latest release](https://github.com/EesaraMegasooriya/MovieMax/releases/latest) and download the file for your computer:
 
-## Requirements
+| Your computer | File |
+|---|---|
+| Mac with Apple Silicon (M1, M2, M3, M4, M5) | `MovieMax-x.x.x-arm64.dmg` |
+| Windows 10 / 11 (64-bit) | `MovieMax-Setup-x.x.x.exe` |
 
-- [Node.js](https://nodejs.org/) (>=22.12.0) installed (only if you aren't using [prebuilt Binaries](https://codeberg.org/truelockmc/streambert/releases/latest))
-- A free TMDB API Read Access Token ([Guide on how to get one](tmdb-tutorial.md))
-- For downloading, [this Program](https://github.com/truelockmc/vid-dl-cli-only/releases/latest) somewhere on your PC and [ffmpeg](https://ffmpeg.org/download.html) installed
+## Installing: "unknown app" / "dangerous app" warning
 
----
-## Installation
-On first launch you'll be prompted to enter your TMDB API key. ([Guide on how to get one](tmdb-tutorial.md))
-It's saved locally, you only need to do this once.
-
-### Linux, Manual (.deb / .AppImage / .pacman)
-
-Download the latest `.deb` `.pacman` or `.AppImage` from the [Releases](https://codeberg.org/truelockmc/streambert/releases/latest) page.
-```bash
-# .deb
-sudo dpkg -i streambert_*.deb
-
-# Arch Linux (.pacman)
-sudo pacman -U streambert-*.pacman
-
-# .AppImage (you can also do it with Gearlever)
-chmod +x Streambert-x64.AppImage && ./Streambert-x64.AppImage
-```
+> [!NOTE]
+> **MovieMax is safe and contains no viruses or malware.** All of its source code is public in this repository, so anyone can check it.
+>
+> MovieMax is a **free** app. Windows and macOS show a warning for any app that isn't signed with a paid developer certificate. The warning means the publisher is unknown to Microsoft or Apple, **not** that a virus was found.
 
 ### Windows
 
-Download the latest `Streambert Setup *.exe` from the [Releases](https://codeberg.org/truelockmc/streambert/releases/latest) page and run it.
+1. Run `MovieMax-Setup-x.x.x.exe`.
+2. If you see **"Windows protected your PC"**, click **More info**, then **Run anyway**.
+3. If your browser says the file "isn't commonly downloaded", choose **Keep** (in Edge: **⋯ → Keep → Show more → Keep anyway**).
+4. Follow the installer. MovieMax will be on your desktop and in the Start menu.
 
 ### macOS
-Download the latest `Streambert-*-universal.dmg` from the [Releases](https://codeberg.org/truelockmc/streambert/releases/latest) page, open it and drag Streambert to your Applications folder.
 
----
+1. Open the `.dmg` and drag **MovieMax** into **Applications**.
+2. Open MovieMax from Applications. If macOS says it **can't be opened** or **Apple could not verify** it:
+   - Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**, then **Open**.
+   - Or: right-click (Control-click) MovieMax in Applications → **Open** → **Open**.
+3. You only need to do this the first time.
 
+## Updates
 
-## Building from Source
+In the app, open **Settings → Check for updates**. MovieMax checks this repository's releases and tells you when a new version is out.
+
+## Building from source
+
+Requires Node.js 20 or newer.
+
 1. Install dependencies:
-```bash
-npm install
-```
-2. Build
-```bash
-npm run dist:win   
-```
-or
-```bash
-npm run dist:linux 
-```
-or (for Arch Linux)
-```bash
-npm run dist:arch
-```
-or (for an AppImage only)
-```bash
-npm run dist:appimage
-```
-or (for a .deb only)
-```bash
-npm run dist:deb
-```
-or (for a .rpm only)
-```bash
-npm run dist:rpm
-```
-or (for macOS)
-```bash
-npm run dist:mac
-```
-or (build all platforms at once)
-```bash
-npm run dist
-```
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env` and add your keys:
+   - `VITE_TMDB_TOKEN`: TMDB API read access token ([how to get one](tmdb-tutorial.md))
+   - `VITE_SUBDL_API_KEY`: [SubDL](https://subdl.com) API key, for online subtitle search
+3. Run the app:
+   ```bash
+   npm start
+   ```
+4. Build the installers (output goes to `dist/`):
+   ```bash
+   npm run dist:mac   # Apple Silicon .dmg
+   npm run dist:win   # Windows x64 installer
+   ```
 
-> [!IMPORTANT]
-> If you are building/installing on Arch Linux and encounter errors, you may need these libraries:
-> - **libcrypt.so.1 error:** `sudo pacman -S libxcrypt-compat`
-> - **http-parser dependency error:** `yay -S http-parser` (from AUR)
+## Credits
+
+Designed and developed by **Eesara Megasooriya (EM)**.
+
+MovieMax is based on [Streambert](https://github.com/truelockmc/streambert) by truelockmc.
 
 ## License
-This project is open-source software licensed under the GNU General Public License v3.0 [(GPL-3.0)](LICENSE).
 
-Forks may be created but they MUST stay open-sourced.
+Licensed under the GNU General Public License v3.0 ([GPL-3.0](LICENSE)), the same as Streambert. Forks must stay open source.
 
-## Contributing
-Everyone is welcome to contribute to this project.
-Before contributing please make sure to read the [Contributing Guidelines](CONTRIBUTING.md) and act accordingly.
+## Privacy
 
-You can also help translating this app into your language on [weblate](https://hosted.weblate.org/projects/streambert/)!
+MovieMax does not collect any data and has no server of its own. The streaming sources, TMDB, SubDL and GitHub (for update checks) may still collect data, as any website can. The built-in ad and tracker blocking reduces this but can't stop all of it.
 
-[![Translation status](https://hosted.weblate.org/widget/streambert/desktop-app/horizontal-auto.svg?sort=percent)](https://hosted.weblate.org/engage/streambert/)
+## Legal disclaimer
 
-## Privacy Disclaimer
-Streambert itself does not collect ANY data. There is no centralized service which the app relies on.
-However, the streaming sources and github (for downloading updates in-app) may still collect your data.
+**This application is for educational and personal use only.**
 
-Streambert has built-in tracker/- and adblocking, but obviously that is not perfect.
-
-## Legal Disclaimer
-
-**IMPORTANT: This application is for educational and personal use only.**
-
-- Streambert does not host, store, or distribute any copyrighted content
-- All content is sourced from third-party providers and websites
-- Users are solely responsible for ensuring they have legal rights to access any content
-- The developer does not endorse or encourage copyright infringement
-- Users must comply with all applicable laws in their jurisdiction
-- Any legal issues should be directed to the actual content providers
-- This app functions as a search engine aggregator only
-- No copyrighted material is stored on my side
-
-## Legal Notice
-
-This application is provided "as is" for educational purposes. The developer:
-- Does not claim ownership of any content
-- Does not profit from copyrighted material in any way
-- Does not control third-party content providers
-- Encourages users to support content creators through legal means
-
-[![RepoStars](https://repostars.dev/api/embed?repo=truelockmc%2Fstreambert&theme=dark)](https://repostars.dev/?repos=truelockmc%2Fstreambert&theme=dark)
-
-<details>
-    <summary>Project Structure</summary>
-    
-```
-Project Root
-├── index.html
-├── main.js
-├── package.json
-├── preload.js
-├── vite.config.js
-├── LICENSE
-├── README.md
-├── public
-│   ├── icon.png
-│   ├── installer-sidebar.bmp
-│   └── logo.svg
-├── screenshots
-│   ├── adblock.png
-│   ├── anime.png
-│   ├── api-settings_tmdb.png
-│   ├── application_tmdb.png
-│   ├── download.png
-│   ├── icon.png
-│   ├── movie.png
-│   ├── personal-use_tmdb.png
-│   ├── series.png
-│   ├── setup.png
-│   ├── signup_tmdb.png
-│   ├── subs.png
-│   ├── token_tmdb.png
-│   └── trending.png
-└── src
-    ├── App.jsx
-    ├── main.jsx
-    ├── components
-    │   ├── BlockedStatsModal.jsx
-    │   ├── CloseConfirmModal.jsx
-    │   ├── DownloadModal.jsx
-    │   ├── ErrorBoundary.jsx
-    │   ├── Icons.jsx
-    │   ├── KeyboardShortcutsModal.jsx
-    │   ├── MediaCard.jsx
-    │   ├── SearchModal.jsx
-    │   ├── SetupScreen.jsx
-    │   ├── Sidebar.jsx
-    │   ├── SubtitleDownloaderModal.jsx
-    │   ├── TrailerModal.jsx
-    │   ├── TrendingCarousel.jsx
-    │   ├── UpdateModal.jsx
-    │   └── WindowTitlebar.jsx
-    ├── ipc
-    │   ├── allmanga.js
-    │   ├── blockStats.js
-    │   ├── downloads.js
-    │   ├── player.js
-    │   ├── storage.js
-    │   └── subtitles.js
-    ├── pages
-    │   ├── DownloadsPage.jsx
-    │   ├── HomePage.jsx
-    │   ├── LibraryPage.jsx
-    │   ├── MoviePage.jsx
-    │   ├── SettingsPage.jsx
-    │   └── TVPage.jsx
-    ├── styles
-    │   ├── global.css
-    │   └── fonts
-    │       ├── bebas-neue-regular.woff2
-    │       ├── dm-sans-300.woff2
-    │       ├── dm-sans-500.woff2
-    │       ├── dm-sans-600.woff2
-    │       └── dm-sans-regular.woff2
-    └── utils
-        ├── ageRating.js
-        ├── aniSkip.js
-        ├── api.js
-        ├── appearance.js
-        ├── backup.js
-        ├── episodeMappings.js
-        ├── homeLayout.js
-        ├── storage.js
-        ├── subtitles.js
-        ├── updates.js
-        ├── useBlockedStats.js
-        └── useRatings.js
-```
-</details>
+- MovieMax does not host, store or distribute any copyrighted content.
+- All content comes from third-party providers and websites.
+- Users are responsible for making sure they have the right to access any content, and must follow the laws where they live.
+- The developer does not endorse or encourage copyright infringement, and encourages supporting creators through legal means.
+- The app is provided "as is", without warranty of any kind.
