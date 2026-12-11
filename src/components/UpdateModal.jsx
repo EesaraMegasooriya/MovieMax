@@ -446,6 +446,7 @@ export default function UpdateModal({
   const [progress, setProgress] = useState(0);
   const [progressLabel, setProgressLabel] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const [manualInstall, setManualInstall] = useState(false);
   const cancelRef = useRef(false);
 
   // Detect install format on mount
@@ -488,8 +489,17 @@ export default function UpdateModal({
       });
       if (cancelRef.current) return;
       if (!result.ok) throw new Error(result.error || "Update failed");
+      if (result.manual) {
+        setManualInstall(true);
+        setPhase("done");
+        return;
+      }
       setPhase("installing");
-      setProgressLabel("Launching installer…");
+      setProgressLabel(
+        format === "dmg"
+          ? "Installing… MovieMax will restart."
+          : "Launching installer…",
+      );
     } catch (e) {
       if (cancelRef.current) return;
       setPhase("error");
@@ -511,7 +521,7 @@ export default function UpdateModal({
       deb: ".deb package",
       pacman: ".pacman (Arch)",
       exe: "Windows installer",
-      dmg: "macOS installer (Universal)",
+      dmg: "macOS update (Apple Silicon)",
     }[format] || "installer";
 
   const busy = phase === "downloading" || phase === "installing";
@@ -809,7 +819,9 @@ export default function UpdateModal({
           {/* Done */}
           {phase === "done" && (
             <div style={{ fontSize: 13, color: "#48c774", marginBottom: 12 }}>
-              ✓ Update downloaded, installer is running
+              {manualInstall
+                ? "✓ Update downloaded. Quit MovieMax, drag the new MovieMax into Applications (replace the old one), then open it."
+                : "✓ Update downloaded, installer is running"}
             </div>
           )}
 

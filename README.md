@@ -28,12 +28,12 @@
 
 ## Download
 
-Go to the [latest release](https://github.com/EesaraMegasooriya/MovieMax/releases/latest) and download the file for your computer:
-
-| Your computer | File |
+| Your computer | Download |
 |---|---|
-| Mac with Apple Silicon (M1, M2, M3, M4, M5) | `MovieMax-x.x.x-arm64.dmg` |
-| Windows 10 / 11 (64-bit) | `MovieMax-Setup-x.x.x.exe` |
+| Mac with Apple Silicon (M1, M2, M3, M4, M5) | [**MovieMax-arm64.dmg**](https://github.com/EesaraMegasooriya/MovieMax/releases/latest/download/MovieMax-arm64.dmg) |
+| Windows 10 / 11 (64-bit) | [**MovieMax-Setup.exe**](https://github.com/EesaraMegasooriya/MovieMax/releases/latest/download/MovieMax-Setup.exe) |
+
+These links always download the newest version. All versions are on the [releases page](https://github.com/EesaraMegasooriya/MovieMax/releases).
 
 ## Installing: "unknown app" / "dangerous app" warning
 
@@ -44,7 +44,7 @@ Go to the [latest release](https://github.com/EesaraMegasooriya/MovieMax/release
 
 ### Windows
 
-1. Run `MovieMax-Setup-x.x.x.exe`.
+1. Run `MovieMax-Setup.exe`.
 2. If you see **"Windows protected your PC"**, click **More info**, then **Run anyway**.
 3. If your browser says the file "isn't commonly downloaded", choose **Keep** (in Edge: **⋯ → Keep → Show more → Keep anyway**).
 4. Follow the installer. MovieMax will be on your desktop and in the Start menu.
@@ -59,7 +59,12 @@ Go to the [latest release](https://github.com/EesaraMegasooriya/MovieMax/release
 
 ## Updates
 
-In the app, open **Settings → Check for updates**. MovieMax checks this repository's releases and tells you when a new version is out.
+In the app, open **Settings → Check for updates**. When a new version is out, click **Install Update**:
+
+- **Mac:** MovieMax downloads the update, replaces itself and reopens, all by itself.
+- **Windows:** MovieMax downloads the new installer, closes and starts it. Click through the installer and MovieMax opens again.
+
+You can also turn on **Check for updates on startup** in Settings.
 
 ## Building from source
 

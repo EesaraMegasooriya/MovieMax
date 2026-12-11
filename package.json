@@ -107,7 +107,7 @@
           ]
         }
       ],
-      "artifactName": "${productName}-Setup-${version}.${ext}"
+      "artifactName": "${productName}-Setup.${ext}"
     },
     "mac": {
       "icon": "build/icon.icns",
@@ -120,7 +120,7 @@
         }
       ],
       "category": "public.app-category.entertainment",
-      "artifactName": "${productName}-${version}-${arch}.${ext}",
+      "artifactName": "${productName}-${arch}.${ext}",
       "identity": "-",
       "hardenedRuntime": false
     },

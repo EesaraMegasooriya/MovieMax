@@ -1,6 +1,12 @@
 // ── IPC: Player launch, window controls, auto-updater ─────────────────────────
 
-const { ipcMain, shell, app } = require("electron");
+const {
+  ipcMain,
+  shell,
+  app,
+  powerSaveBlocker,
+  utilityProcess,
+} = require("electron");
 const { spawn, spawnSync } = require("child_process");
 const path = require("path");
 const fs = require("fs");
@@ -9,6 +15,7 @@ const http = require("http");
 const os = require("os");
 
 let _updateAbortController = null;
+let _updateNapBlocker = null;
 
 // ── Trusted release sources for the auto-updater ──────────────────────────────
 // Same validation logic applies to every entry below, adding a new source
@@ -544,6 +551,9 @@ function register(getMainWindow, { writeSecretMigration }) {
       }
       const ALLOWED_REDIRECT_HOSTS = trustedSource.redirectHosts;
 
+      // Keep macOS App Nap / Windows power saving from throttling the
+      // download while the window is in the background
+      _updateNapBlocker = powerSaveBlocker.start("prevent-app-suspension");
       _updateAbortController = new AbortController();
       const { signal } = _updateAbortController;
 
@@ -559,92 +569,56 @@ function register(getMainWindow, { writeSecretMigration }) {
                 : ".AppImage";
       const destPath = path.join(os.tmpdir(), `moviemax-update${ext}`);
 
+      // Download in a separate utility process: the main process receives
+      // network data too slowly for a 100+ MB file (see updateDownloader.js)
       await new Promise((resolve, reject) => {
         if (signal.aborted) return reject(new Error("Cancelled"));
-
-        const doRequest = (reqUrl, redirectDepth = 0) => {
-          // Guard against infinite redirect loops.
-          if (redirectDepth > 5) {
-            return reject(new Error("Too many redirects"));
-          }
-          let reqParsed;
-          try {
-            reqParsed = new URL(reqUrl);
-          } catch {
-            return reject(new Error("Invalid redirect URL"));
-          }
-          if (!ALLOWED_REDIRECT_HOSTS.includes(reqParsed.hostname)) {
-            return reject(
-              new Error(`Untrusted redirect host: ${reqParsed.hostname}`),
-            );
-          }
-
-          const lib = reqUrl.startsWith("https") ? https : http;
-          const req = lib.get(
-            reqUrl,
-            {
-              headers: {
-                "User-Agent": "MovieMax-AutoUpdater",
-                Accept: "application/octet-stream",
-              },
-            },
-            (res) => {
-              if (
-                res.statusCode >= 300 &&
-                res.statusCode < 400 &&
-                res.headers.location
-              ) {
-                res.resume();
-                const next = res.headers.location.startsWith("http")
-                  ? res.headers.location
-                  : new URL(res.headers.location, reqUrl).toString();
-                doRequest(next, redirectDepth + 1);
-                return;
-              }
-              if (res.statusCode !== 200) {
-                res.resume();
-                return reject(new Error(`HTTP ${res.statusCode}`));
-              }
-
-              const total = parseInt(res.headers["content-length"] || "0", 10);
-              let downloaded = 0;
-              const file = fs.createWriteStream(destPath);
-
-              res.on("data", (chunk) => {
-                if (signal.aborted) {
-                  req.destroy();
-                  file.destroy();
-                  reject(new Error("Cancelled"));
-                  return;
-                }
-                downloaded += chunk.length;
-                file.write(chunk);
-                const percent =
-                  total > 0 ? Math.round((downloaded / total) * 100) : 0;
-                const mb = (downloaded / 1e6).toFixed(1);
-                const totalMb =
-                  total > 0 ? `/ ${(total / 1e6).toFixed(1)} MB` : "";
-                const mw = getMainWindow();
-                if (mw && !mw.isDestroyed()) {
-                  mw.webContents.send("update-progress", {
-                    percent,
-                    label: `Downloading… ${mb} MB ${totalMb}`,
-                  });
-                }
-              });
-              res.on("end", () => {
-                file.end();
-                file.on("finish", resolve);
-                file.on("error", reject);
-              });
-              res.on("error", reject);
-              req.on("error", reject);
-            },
-          );
-          req.on("error", reject);
+        const child = utilityProcess.fork(
+          path.join(__dirname, "updateDownloader.js"),
+          [url, destPath, JSON.stringify(ALLOWED_REDIRECT_HOSTS)],
+          { serviceName: "MovieMax Updater" },
+        );
+        let settled = false;
+        const settle = (fn, arg) => {
+          if (settled) return;
+          settled = true;
+          signal.removeEventListener("abort", onAbort);
+          fn(arg);
         };
+        const onAbort = () => {
+          try {
+            child.kill();
+          } catch {}
+          try {
+            fs.rmSync(destPath, { force: true });
+          } catch {}
+          settle(reject, new Error("Cancelled"));
+        };
+        signal.addEventListener("abort", onAbort);
 
-        doRequest(url);
+        child.on("message", (msg) => {
+          if (!msg || typeof msg !== "object") return;
+          if (msg.type === "progress") {
+            const { downloaded = 0, total = 0 } = msg;
+            const percent = total > 0 ? Math.round((downloaded / total) * 100) : 0;
+            const mb = (downloaded / 1e6).toFixed(1);
+            const totalMb = total > 0 ? `/ ${(total / 1e6).toFixed(1)} MB` : "";
+            const mw = getMainWindow();
+            if (mw && !mw.isDestroyed()) {
+              mw.webContents.send("update-progress", {
+                percent,
+                label: `Downloading… ${mb} MB ${totalMb}`,
+              });
+            }
+          } else if (msg.type === "done") {
+            settle(resolve);
+          } else if (msg.type === "error") {
+            settle(reject, new Error(msg.message || "Download failed"));
+          }
+        });
+        child.on("exit", (code) => {
+          settle(reject, new Error(`Download stopped (code ${code})`));
+        });
       });
 
       if (signal.aborted) return { ok: false, error: "Cancelled" };
@@ -760,10 +734,7 @@ function register(getMainWindow, { writeSecretMigration }) {
         app.exit(0);
       } else if (format === "dmg") {
         sendInstalling();
-        spawn("hdiutil", ["attach", destPath], {
-          detached: true,
-          stdio: "ignore",
-        }).unref();
+        return await installMacUpdate(destPath);
       }
 
       return { ok: true };
@@ -771,8 +742,105 @@ function register(getMainWindow, { writeSecretMigration }) {
       return { ok: false, error: e.message };
     } finally {
       _updateAbortController = null;
+      if (_updateNapBlocker !== null) {
+        try {
+          powerSaveBlocker.stop(_updateNapBlocker);
+        } catch {}
+        _updateNapBlocker = null;
+      }
     }
   });
+
+  // ── macOS: replace the running app with the one in the downloaded DMG ─────
+  // The new app is copied next to the current one BEFORE quitting, so a
+  // failure leaves the installed app untouched. A small script then waits for
+  // this process to exit, swaps the bundles and reopens MovieMax.
+  // If the app can't update itself (not in a writable folder, run from the
+  // DMG or a translocated path), the DMG is opened for a manual drag-install.
+  async function installMacUpdate(dmgPath) {
+    const { execFile } = require("child_process");
+    const run = (cmd, args) =>
+      new Promise((resolve, reject) =>
+        execFile(cmd, args, { maxBuffer: 1024 * 1024 }, (err, stdout) =>
+          err ? reject(err) : resolve(stdout),
+        ),
+      );
+    const manualInstall = async () => {
+      await shell.openPath(dmgPath);
+      return { ok: true, manual: true };
+    };
+
+    const bundle = path.resolve(process.execPath, "../../..");
+    const parent = path.dirname(bundle);
+    const canSelfUpdate = (() => {
+      if (!app.isPackaged || !bundle.endsWith(".app")) return false;
+      if (bundle.includes("/AppTranslocation/")) return false;
+      if (bundle.startsWith("/Volumes/")) return false;
+      try {
+        fs.accessSync(parent, fs.constants.W_OK);
+        fs.accessSync(bundle, fs.constants.W_OK);
+        return true;
+      } catch {
+        return false;
+      }
+    })();
+    if (!canSelfUpdate) return manualInstall();
+
+    const mountPoint = fs.mkdtempSync(path.join(os.tmpdir(), "moviemax-dmg-"));
+    const staged = `${bundle}.update-tmp`;
+    let mounted = false;
+    try {
+      await run("hdiutil", [
+        "attach", "-nobrowse", "-noautoopen", "-noverify",
+        "-mountpoint", mountPoint, dmgPath,
+      ]);
+      mounted = true;
+      const appName = fs
+        .readdirSync(mountPoint)
+        .find((n) => n.endsWith(".app"));
+      if (!appName) throw new Error("No app found in the update");
+      const source = path.join(mountPoint, appName);
+      if (!fs.existsSync(path.join(source, "Contents", "Info.plist"))) {
+        throw new Error("Update app is incomplete");
+      }
+      fs.rmSync(staged, { recursive: true, force: true });
+      await run("ditto", [source, staged]);
+      if (!fs.existsSync(path.join(staged, "Contents", "Info.plist"))) {
+        throw new Error("Copying the update failed");
+      }
+    } catch (e) {
+      fs.rmSync(staged, { recursive: true, force: true });
+      if (mounted) await run("hdiutil", ["detach", mountPoint, "-force"]).catch(() => {});
+      // Fall back to the manual DMG install rather than failing outright
+      return manualInstall().catch(() => ({ ok: false, error: e.message }));
+    }
+    await run("hdiutil", ["detach", mountPoint, "-force"]).catch(() => {});
+    try {
+      fs.rmSync(dmgPath, { force: true });
+    } catch {}
+
+    // Paths are passed as arguments, never pasted into the script text
+    const script = [
+      "#!/bin/sh",
+      'PID="$1"; NEW="$2"; OLD="$3"; BAK="$3.old-$$"',
+      "i=0",
+      'while kill -0 "$PID" 2>/dev/null && [ $i -lt 300 ]; do sleep 0.2; i=$((i+1)); done',
+      'if mv "$OLD" "$BAK"; then',
+      '  if mv "$NEW" "$OLD"; then rm -rf "$BAK"; else mv "$BAK" "$OLD"; fi',
+      "fi",
+      'open "$OLD"',
+      'rm -f "$0"',
+    ].join("\n") + "\n";
+    const scriptPath = path.join(os.tmpdir(), `moviemax-update-${Date.now()}.sh`);
+    fs.writeFileSync(scriptPath, script, { mode: 0o700 });
+    spawn("/bin/sh", [scriptPath, String(process.pid), staged, bundle], {
+      detached: true,
+      stdio: "ignore",
+    }).unref();
+    // Let the renderer show "Installing…" before quitting
+    setTimeout(() => app.exit(0), 600);
+    return { ok: true };
+  }
 
   ipcMain.handle("cancel-update", () => {
     _updateAbortController?.abort();
