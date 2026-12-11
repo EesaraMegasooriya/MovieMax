@@ -811,10 +811,16 @@ function register(getMainWindow, { writeSecretMigration }) {
     } catch (e) {
       fs.rmSync(staged, { recursive: true, force: true });
       if (mounted) await run("hdiutil", ["detach", mountPoint, "-force"]).catch(() => {});
+      try {
+        fs.rmdirSync(mountPoint);
+      } catch {}
       // Fall back to the manual DMG install rather than failing outright
       return manualInstall().catch(() => ({ ok: false, error: e.message }));
     }
     await run("hdiutil", ["detach", mountPoint, "-force"]).catch(() => {});
+    try {
+      fs.rmdirSync(mountPoint);
+    } catch {}
     try {
       fs.rmSync(dmgPath, { force: true });
     } catch {}
