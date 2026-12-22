@@ -50,50 +50,116 @@
   function Set-Cursor([bool]$Visible) { try { [Console]::CursorVisible = $Visible } catch {} }
   function Clear-Row { Write-Host -NoNewline ("`r" + (' ' * 100) + "`r") }
 
-  function Show-Banner {
-    $rows = @(
-      '###]   ###] ######] ##]   ##]##]#######]###]   ###] #####] ##]  ##]'
-      '####] ####|##[===##]##|   ##|##|##[====}####] ####|##[==##]{##]##[}'
-      '##[####[##|##|   ##|##|   ##|##|#####]  ##[####[##|#######| {###[} '
-      '##|{##[}##|##|   ##|{##] ##[}##|##[==}  ##|{##[}##|##[==##| ##[##] '
-      '##| {=} ##|{######[} {####[} ##|#######]##| {=} ##|##|  ##|##[} ##]'
-      '{=}     {=} {=====}   {===}  {=}{======}{=}     {=}{=}  {=}{=}  {=}'
-    )
-    $map = @{
-      '#' = [char]0x2588; ']' = [char]0x2557; '[' = [char]0x2554; '=' = [char]0x2550
-      '|' = [char]0x2551; '}' = [char]0x255D; '{' = [char]0x255A
+  # Logo pieces, written with ASCII stand-ins for the box characters
+  $LetterRows = @{
+    'M' = @('###]   ###]', '####] ####|', '##[####[##|', '##|{##[}##|', '##| {=} ##|', '{=}     {=}')
+    'O' = @(' ######] ', '##[===##]', '##|   ##|', '##|   ##|', '{######[}', ' {=====} ')
+    'V' = @('##]   ##]', '##|   ##|', '##|   ##|', '{##] ##[}', ' {####[} ', '  {===}  ')
+    'I' = @('##]', '##|', '##|', '##|', '##|', '{=}')
+    'E' = @('#######]', '##[====}', '#####]  ', '##[==}  ', '#######]', '{======}')
+    'A' = @(' #####] ', '##[==##]', '#######|', '##[==##|', '##|  ##|', '{=}  {=}')
+    'X' = @('##]  ##]', '{##]##[}', ' {###[} ', ' ##[##] ', '##[} ##]', '{=}  {=}')
+  }
+  $LetterMap = @{
+    '#' = [char]0x2588; ']' = [char]0x2557; '[' = [char]0x2554; '=' = [char]0x2550
+    '|' = [char]0x2551; '}' = [char]0x255D; '{' = [char]0x255A
+  }
+  $Word = @('M', 'O', 'V', 'I', 'E', 'M', 'A', 'X')
+  $Pieces = @{}
+  foreach ($k in $LetterRows.Keys) {
+    $Pieces[$k] = @($LetterRows[$k] | ForEach-Object {
+        -join ($_.ToCharArray() | ForEach-Object {
+            $c = [string]$_
+            if ($LetterMap.ContainsKey($c)) { $LetterMap[$c] } else { $_ }
+          })
+      })
+  }
+
+  # One frame of the logo: the first $Shown letters, letter $Hi in white
+  function Get-LogoFrame([int]$Shown, [int]$Hi) {
+    $lines = for ($row = 0; $row -lt 6; $row++) {
+      $sb = New-Object Text.StringBuilder
+      [void]$sb.Append("  $Esc[1m")
+      for ($p = 0; $p -lt $Word.Count; $p++) {
+        $piece = $Pieces[$Word[$p]][$row]
+        if ($p -ge $Shown) { [void]$sb.Append(' ' * $piece.Length); continue }
+        $code = if ($p -eq $Hi) { 231 } else { $Gradient[$row] }
+        [void]$sb.Append("$Esc[38;5;$code" + "m$piece")
+      }
+      [void]$sb.Append("$Esc[0m$Esc[K")
+      $sb.ToString()
     }
+    $lines -join "`n"
+  }
+
+  # Type text one character at a time, with a block cursor
+  function Write-Typed([string]$Text, [int]$Code, [string]$Classic, [switch]$Bold) {
+    if (-not $Ansi) { Paint $Text $Code $Classic -Bold:$Bold; return }
+    $b = if ($Bold) { '1;' } else { '' }
+    foreach ($ch in $Text.ToCharArray()) {
+      Write-Host -NoNewline ("$Esc[$b" + "38;5;$Code" + "m$ch$Esc[38;5;39m$Full$Esc[0m`b")
+      Start-Sleep -Milliseconds 35
+    }
+    Write-Host -NoNewline " `b"
+  }
+
+  function Show-Banner {
     Say
-    for ($i = 0; $i -lt $rows.Count; $i++) {
-      $text = -join ($rows[$i].ToCharArray() | ForEach-Object {
-          $k = [string]$_
-          if ($map.ContainsKey($k)) { $map[$k] } else { $_ }
-        })
-      Write-Host -NoNewline '  '
-      Paint $text ($Gradient[$i]) ($GradientClassic[$i]) -Bold
-      Say
-      Pause-Fx 60
+    if ($Ansi) {
+      # Build the word letter by letter; each new letter lands in white
+      Write-Host (Get-LogoFrame 0 -1)
+      for ($k = 1; $k -le 8; $k++) {
+        Write-Host ("$Esc[6A" + (Get-LogoFrame $k ($k - 1)))
+        Start-Sleep -Milliseconds 70
+      }
+      # A light sweep across the finished logo
+      foreach ($h in @(0, 1, 2, 3, 4, 5, 6, 7, -1)) {
+        Write-Host ("$Esc[6A" + (Get-LogoFrame 8 $h))
+        Start-Sleep -Milliseconds 45
+      }
+    } else {
+      for ($row = 0; $row -lt 6; $row++) {
+        $text = -join ($Word | ForEach-Object { $Pieces[$_][$row] })
+        Write-Host -NoNewline '  '
+        Paint $text ($Gradient[$row]) ($GradientClassic[$row]) -Bold
+        Say
+        Pause-Fx 60
+      }
     }
     Say
     Write-Host -NoNewline '  '
-    foreach ($w in @('developed ', 'by ')) { Paint $w 245 'DarkGray'; Pause-Fx 80 }
-    Paint 'Eesara' 39 'Cyan' -Bold
+    Write-Typed 'developed by ' 245 'DarkGray'
+    Write-Typed 'Eesara' 39 'Cyan' -Bold
     Say
     Pause-Fx 100
     Write-Host -NoNewline '  '; Paint 'Movies & TV in one app - Sinhala & English subtitles' 240 'DarkGray'; Say
-    Write-Host -NoNewline '  '; Paint ($Line * 65) 238 'DarkGray'; Say
+    # The rule draws itself from left to right
+    Write-Host -NoNewline '  '
+    for ($i = 0; $i -lt 13; $i++) {
+      Paint ($Line * 5) 238 'DarkGray'
+      if ($Ansi) { Start-Sleep -Milliseconds 12 }
+    }
     Say
-    Pause-Fx 150
+    Say
+    Pause-Fx 100
   }
 
-  # Runs a script block in the background while a spinner turns
-  function Invoke-WithSpinner([string]$Message, [scriptblock]$Work, $Arguments = @()) {
+  # Runs a script block in the background while a spinner turns.
+  # Styles: dots (looking), pulse (checking), bounce (installing)
+  $Spinners = @{
+    dots   = @('|', '/', '-', '\')
+    pulse  = @('.  ', '.. ', '...', ' ..', '  .', '   ')
+    bounce = @('[=    ]', '[ =   ]', '[  =  ]', '[   = ]', '[    =]', '[   = ]', '[  =  ]', '[ =   ]')
+  }
+  function Invoke-WithSpinner([string]$Message, [scriptblock]$Work, $Arguments = @(), [string]$Style = 'dots') {
+    $frames = $Spinners[$Style]
     $job = Start-Job -ScriptBlock $Work -ArgumentList $Arguments
     $f = 0
     while ($job.State -eq 'Running' -or $job.State -eq 'NotStarted') {
       Write-Host -NoNewline "`r  "
-      Paint ($Spin[$f % 4]) 39 'Cyan' -Bold
-      Write-Host -NoNewline " $Message"
+      Paint ($frames[$f % $frames.Count]) 39 'Cyan' -Bold
+      # the message gently pulses between two shades
+      if ([math]::Floor($f / 6) % 2 -eq 0) { Paint " $Message" 255 'White' } else { Paint " $Message" 245 'Gray' }
       $f++
       Start-Sleep -Milliseconds 90
     }
@@ -105,18 +171,42 @@
     }
   }
 
+  # Progress bar; a bright shimmer runs along the filled part while it grows
   function Show-Bar([long]$Got, [long]$Total, [double]$Secs, [int]$Frame) {
     $width = 32
     $pct = [math]::Floor($Got * 100 / $Total)
-    $fill = [math]::Floor($Got * $width / $Total)
+    $fill = [int][math]::Floor($Got * $width / $Total)
+    $shine = -5
+    if ($fill -gt 0 -and $Got -lt $Total) { $shine = $Frame % ($fill + 6) }
     Write-Host -NoNewline "`r  "
     Paint ($Spin[$Frame % 4]) 39 'Cyan' -Bold
     Write-Host -NoNewline ' '
-    for ($i = 0; $i -lt $width; $i++) {
-      $g = [int][math]::Min(5, [math]::Floor($i * 6 / $width))
-      if ($i -lt $fill) { Paint $Full ($Gradient[$g]) ($GradientClassic[$g]) }
-      elseif ($i -eq $fill -and $Got -lt $Total) { Paint $Dark 255 'White' }
-      else { Paint $Light 238 'DarkGray' }
+    if ($Ansi) {
+      # one write per frame keeps the animation smooth
+      $sb = New-Object Text.StringBuilder
+      for ($i = 0; $i -lt $width; $i++) {
+        $g = [int][math]::Min(5, [math]::Floor($i * 6 / $width))
+        if ($i -lt $fill) {
+          $code = if ($i -eq $shine -or $i -eq ($shine - 1)) { 195 } else { $Gradient[$g] }
+          [void]$sb.Append("$Esc[38;5;$code" + "m$Full")
+        } elseif ($i -eq $fill -and $Got -lt $Total) {
+          $code = if ($Frame % 2 -eq 0) { 255 } else { 245 }
+          [void]$sb.Append("$Esc[38;5;$code" + "m$Dark")
+        } else {
+          [void]$sb.Append("$Esc[38;5;238m$Light")
+        }
+      }
+      Write-Host -NoNewline ($sb.ToString() + "$Esc[0m")
+    } else {
+      for ($i = 0; $i -lt $width; $i++) {
+        $g = [int][math]::Min(5, [math]::Floor($i * 6 / $width))
+        if ($i -lt $fill) {
+          $c = if ($i -eq $shine -or $i -eq ($shine - 1)) { 'White' } else { $GradientClassic[$g] }
+          Paint $Full 0 $c
+        }
+        elseif ($i -eq $fill -and $Got -lt $Total) { Paint $Dark 255 'White' }
+        else { Paint $Light 238 'DarkGray' }
+      }
     }
     Paint (' {0,3}%' -f $pct) 255 'White' -Bold
     $info = '  {0}/{1} MB' -f [math]::Floor($Got / 1MB), [math]::Floor($Total / 1MB)
@@ -129,6 +219,40 @@
       }
     }
     Paint ($info + '      ') 245 'Gray'
+  }
+
+  # Finish: twinkling sparkles, then the box draws itself
+  function Show-Finish([string]$Version) {
+    $box = 45
+    Say
+    if ($Ansi) {
+      $stars = @{ 0 = @('*', 51); 3 = @('+', 226); 5 = @('*', 39); 8 = @('.', 213) }
+      for ($f = 0; $f -lt 14; $f++) {
+        $sb = New-Object Text.StringBuilder
+        [void]$sb.Append("`r  ")
+        for ($j = 0; $j -lt 23; $j++) {
+          $k = ($j * 7 + $f * 3) % 11
+          if ($stars.ContainsKey($k)) { [void]$sb.Append("$Esc[1;38;5;$($stars[$k][1])m$($stars[$k][0]) ") }
+          else { [void]$sb.Append('  ') }
+        }
+        Write-Host -NoNewline ($sb.ToString() + "$Esc[0m")
+        Start-Sleep -Milliseconds 70
+      }
+      Say
+    }
+    Write-Host -NoNewline '  '
+    Paint ([string][char]0x250C) 39 'Cyan'
+    for ($i = 0; $i -lt 9; $i++) {
+      Paint ($Line * 5) 39 'Cyan'
+      if ($Ansi) { Start-Sleep -Milliseconds 15 }
+    }
+    Paint ([string][char]0x2510) 39 'Cyan'; Say
+    Write-Host -NoNewline '  '; Paint ([string][char]0x2502) 39 'Cyan'
+    $msg = ('  MovieMax {0,-8} is ready. Enjoy!' -f $Version).PadRight($box)
+    Paint $msg 255 'White' -Bold
+    Paint ([string][char]0x2502) 39 'Cyan'; Say
+    Write-Host -NoNewline '  '; Paint ([string][char]0x2514 + ($Line * $box) + [char]0x2518) 39 'Cyan'; Say
+    Say
   }
 
   # -- Find the latest release ------------------------------------------------
@@ -257,7 +381,7 @@
       $hash = Invoke-WithSpinner 'Checking the download...' {
         param($Path)
         (Get-FileHash -Algorithm SHA256 -Path $Path).Hash
-      } @($setup)
+      } @($setup) 'pulse'
       if (('sha256:' + ([string]$hash).ToLower()) -ne $asset.Digest.ToLower()) {
         Fail 'The download is damaged (checksum mismatch). Please run the installer again.'
       }
@@ -284,20 +408,11 @@
     $code = Invoke-WithSpinner 'Installing...' {
       param($Setup)
       (Start-Process -FilePath $Setup -ArgumentList '/S', '/currentuser' -PassThru -Wait).ExitCode
-    } @($setup)
+    } @($setup) 'bounce'
     if ($code -ne 0) { Fail "The installer stopped with error code $code." }
     Ok 'Installed for your Windows account'
 
-    # Finish
-    $box = 45
-    Say
-    Write-Host -NoNewline '  '; Paint ([string][char]0x250C + ($Line * $box) + [char]0x2510) 39 'Cyan'; Say
-    Write-Host -NoNewline '  '; Paint ([string][char]0x2502) 39 'Cyan'
-    $msg = ('  MovieMax {0,-8} is ready. Enjoy!' -f $asset.Version).PadRight($box)
-    Paint $msg 255 'White' -Bold
-    Paint ([string][char]0x2502) 39 'Cyan'; Say
-    Write-Host -NoNewline '  '; Paint ([string][char]0x2514 + ($Line * $box) + [char]0x2518) 39 'Cyan'; Say
-    Say
+    Show-Finish $asset.Version
 
     $exe = Join-Path $env:LOCALAPPDATA 'Programs\MovieMax\MovieMax.exe'
     if (Test-Path $exe) { Start-Process -FilePath $exe }

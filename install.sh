@@ -48,44 +48,164 @@ fail() {
   exit 1
 }
 
-banner() {
-  printf '\n'
-  set -- \
-    "${G1}" "███╗   ███╗ ██████╗ ██╗   ██╗██╗███████╗███╗   ███╗ █████╗ ██╗  ██╗" \
-    "${G2}" "████╗ ████║██╔═══██╗██║   ██║██║██╔════╝████╗ ████║██╔══██╗╚██╗██╔╝" \
-    "${G3}" "██╔████╔██║██║   ██║██║   ██║██║█████╗  ██╔████╔██║███████║ ╚███╔╝ " \
-    "${G4}" "██║╚██╔╝██║██║   ██║╚██╗ ██╔╝██║██╔══╝  ██║╚██╔╝██║██╔══██║ ██╔██╗ " \
-    "${G5}" "██║ ╚═╝ ██║╚██████╔╝ ╚████╔╝ ██║███████╗██║ ╚═╝ ██║██║  ██║██╔╝ ██╗" \
-    "${G6}" "╚═╝     ╚═╝ ╚═════╝   ╚═══╝  ╚═╝╚══════╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝"
-  while [ "$#" -gt 0 ]; do
-    printf '  %s%s%s%s\n' "$BOLD" "$1" "$2" "$R"
-    shift 2
-    pause 0.06
-  done
-  printf '\n'
-  # "developed by Eesara", typed out
-  printf '  %s' "$GREY"
-  for word in developed by; do
-    printf '%s ' "$word"
-    pause 0.08
-  done
-  printf '%s%sEesara%s\n' "$R" "$ACCENT" "$R"
-  pause 0.1
-  printf '  %sMovies & TV in one app · Sinhala & English subtitles%s\n' "$DIM" "$R"
-  printf '  %s─────────────────────────────────────────────────────────────────%s\n\n' "$DIM" "$R"
-  pause 0.15
+# Letter pieces: seg <letter-id> <row 1-6> sets SEG
+seg() {
+  case "$1$2" in
+    01) SEG='███╗   ███╗' ;;
+    02) SEG='████╗ ████║' ;;
+    03) SEG='██╔████╔██║' ;;
+    04) SEG='██║╚██╔╝██║' ;;
+    05) SEG='██║ ╚═╝ ██║' ;;
+    06) SEG='╚═╝     ╚═╝' ;;
+    11) SEG=' ██████╗ ' ;;
+    12) SEG='██╔═══██╗' ;;
+    13) SEG='██║   ██║' ;;
+    14) SEG='██║   ██║' ;;
+    15) SEG='╚██████╔╝' ;;
+    16) SEG=' ╚═════╝ ' ;;
+    21) SEG='██╗   ██╗' ;;
+    22) SEG='██║   ██║' ;;
+    23) SEG='██║   ██║' ;;
+    24) SEG='╚██╗ ██╔╝' ;;
+    25) SEG=' ╚████╔╝ ' ;;
+    26) SEG='  ╚═══╝  ' ;;
+    31) SEG='██╗' ;;
+    32) SEG='██║' ;;
+    33) SEG='██║' ;;
+    34) SEG='██║' ;;
+    35) SEG='██║' ;;
+    36) SEG='╚═╝' ;;
+    41) SEG='███████╗' ;;
+    42) SEG='██╔════╝' ;;
+    43) SEG='█████╗  ' ;;
+    44) SEG='██╔══╝  ' ;;
+    45) SEG='███████╗' ;;
+    46) SEG='╚══════╝' ;;
+    51) SEG=' █████╗ ' ;;
+    52) SEG='██╔══██╗' ;;
+    53) SEG='███████║' ;;
+    54) SEG='██╔══██║' ;;
+    55) SEG='██║  ██║' ;;
+    56) SEG='╚═╝  ╚═╝' ;;
+    61) SEG='██╗  ██╗' ;;
+    62) SEG='╚██╗██╔╝' ;;
+    63) SEG=' ╚███╔╝ ' ;;
+    64) SEG=' ██╔██╗ ' ;;
+    65) SEG='██╔╝ ██╗' ;;
+    66) SEG='╚═╝  ╚═╝' ;;
+  esac
 }
 
-# Spinner shown while a background job runs: spin <pid> <message>
-SPIN_FRAMES="⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏"
+# The word, as letter ids (the second M reuses 0) and widths
+WORD="0 1 2 3 4 0 5 6"
+width_of() {
+  case "$1" in
+    0) W=11 ;; 1 | 2) W=9 ;; 3) W=3 ;; *) W=8 ;;
+  esac
+}
+HILITE="${E:+${E}[1;38;5;231m}"
+EL="${E:+${E}[K}" # clear to end of line
+
+# draw_logo <letters-shown> <highlighted-letter-position or -1>
+draw_logo() {
+  shown="$1"
+  hl="$2"
+  for row in 1 2 3 4 5 6; do
+    case "$row" in
+      1) col="$G1" ;; 2) col="$G2" ;; 3) col="$G3" ;; 4) col="$G4" ;; 5) col="$G5" ;; *) col="$G6" ;;
+    esac
+    line="  ${BOLD}"
+    pos=0
+    for id in $WORD; do
+      if [ "$pos" -lt "$shown" ]; then
+        seg "$id" "$row"
+        if [ "$pos" -eq "$hl" ]; then line="${line}${HILITE}${SEG}"; else line="${line}${col}${SEG}"; fi
+      else
+        width_of "$id"
+        line="${line}$(printf '%*s' "$W" '')"
+      fi
+      pos=$((pos + 1))
+    done
+    printf '%s%s%s\n' "$line" "$R" "$EL"
+  done
+}
+
+# Type text one character at a time, with a blinking block cursor
+type_out() { # $1 = colour, $2 = text (ASCII)
+  printf '%s' "$1"
+  printf '%s\n' "$2" | fold -w1 | while IFS= read -r ch; do
+    printf '%s%s█%s%s\b' "${ch:- }" "$ACCENT" "$R" "$1"
+    sleep 0.035
+  done
+  printf ' \b%s' "$R"
+}
+
+banner() {
+  printf '\n'
+  if [ "$FANCY" = 1 ]; then
+    # Build the word letter by letter; each new letter lands in white
+    draw_logo 0 -1
+    k=1
+    while [ "$k" -le 8 ]; do
+      printf '%s[6A' "$E"
+      draw_logo "$k" $((k - 1))
+      sleep 0.07
+      k=$((k + 1))
+    done
+    # A light sweep across the finished logo
+    for h in 0 1 2 3 4 5 6 7 -1; do
+      printf '%s[6A' "$E"
+      draw_logo 8 "$h"
+      sleep 0.045
+    done
+  else
+    draw_logo 8 -1
+  fi
+  printf '\n  '
+  if [ "$FANCY" = 1 ]; then
+    type_out "$GREY" "developed by "
+    type_out "${BOLD}${ACCENT}" "Eesara"
+  else
+    printf 'developed by Eesara'
+  fi
+  printf '\n'
+  pause 0.1
+  printf '  %sMovies & TV in one app · Sinhala & English subtitles%s\n' "$DIM" "$R"
+  # The rule draws itself from left to right
+  if [ "$FANCY" = 1 ]; then
+    printf '  %s' "$DIM"
+    i=0
+    while [ "$i" -lt 13 ]; do
+      printf '─────'
+      sleep 0.012
+      i=$((i + 1))
+    done
+    printf '%s\n\n' "$R"
+  else
+    printf '  -----------------------------------------------------------------\n\n'
+  fi
+  pause 0.1
+}
+
+# Spinner shown while a background job runs: spin <pid> <message> [style]
+SPIN_DOTS="⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏"
+SPIN_CIRCLE="◐ ◓ ◑ ◒"
+SPIN_BOUNCE="▁ ▂ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃ ▂"
 spin() {
   pid="$1"
   msg="$2"
+  case "${3:-dots}" in
+    circle) frames="$SPIN_CIRCLE" ;; bounce) frames="$SPIN_BOUNCE" ;; *) frames="$SPIN_DOTS" ;;
+  esac
   if [ "$FANCY" = 1 ]; then
+    n=0
     while kill -0 "$pid" 2>/dev/null; do
-      for f in $SPIN_FRAMES; do
+      for f in $frames; do
         kill -0 "$pid" 2>/dev/null || break
-        printf '\r  %s%s%s %s' "$ACCENT" "$f" "$R" "$msg"
+        # the message gently pulses between two shades
+        if [ $((n / 6 % 2)) -eq 0 ]; then mc="$WHITE"; else mc="$GREY"; fi
+        printf '\r  %s%s%s %s%s%s' "$ACCENT" "$f" "$R" "$mc" "$msg" "$R"
+        n=$((n + 1))
         sleep 0.08
       done
     done
@@ -95,7 +215,9 @@ spin() {
 }
 
 # Progress bar: bar <done-bytes> <total-bytes> <seconds-elapsed> <frame>
+# A bright shimmer runs along the filled part while it grows.
 BAR_WIDTH=32
+SHINE="${E:+${E}[38;5;195m}"
 bar() {
   got="$1"
   total="$2"
@@ -103,17 +225,22 @@ bar() {
   frame="$4"
   pct=$((got * 100 / total))
   fill=$((got * BAR_WIDTH / total))
+  shine=-5
+  [ "$fill" -gt 0 ] && [ "$got" -lt "$total" ] && shine=$((frame % (fill + 6)))
   cells=""
   i=0
   while [ "$i" -lt "$BAR_WIDTH" ]; do
     if [ "$i" -lt "$fill" ]; then
-      # colour each filled cell along the gradient
-      case $((i * 6 / BAR_WIDTH)) in
-        0) col="$G1" ;; 1) col="$G2" ;; 2) col="$G3" ;; 3) col="$G4" ;; 4) col="$G5" ;; *) col="$G6" ;;
-      esac
+      if [ "$i" -eq "$shine" ] || [ "$i" -eq $((shine - 1)) ]; then
+        col="$SHINE"
+      else
+        case $((i * 6 / BAR_WIDTH)) in
+          0) col="$G1" ;; 1) col="$G2" ;; 2) col="$G3" ;; 3) col="$G4" ;; 4) col="$G5" ;; *) col="$G6" ;;
+        esac
+      fi
       cells="${cells}${col}█"
     elif [ "$i" -eq "$fill" ] && [ "$got" -lt "$total" ]; then
-      cells="${cells}${WHITE}▓"
+      if [ $((frame % 2)) -eq 0 ]; then cells="${cells}${WHITE}▓"; else cells="${cells}${GREY}▒"; fi
     else
       cells="${cells}${DIM}░${R}"
     fi
@@ -129,11 +256,49 @@ bar() {
       eta="$((left / 60))m $((left % 60))s left"
     fi
   fi
-  set -- $SPIN_FRAMES
+  set -- $SPIN_DOTS
   shift $((frame % 10))
   printf '\r  %s%s%s %s%s %s%3d%%%s  %s%d/%d MB  %s  %s%s   ' \
     "$ACCENT" "$1" "$R" "$cells" "$R" "$BOLD" "$pct" "$R" \
     "$GREY" $((got / 1048576)) $((total / 1048576)) "$speed" "$eta" "$R"
+}
+
+# Finish: twinkling sparkles, then the box draws itself
+celebrate() {
+  version="$1"
+  if [ "$FANCY" != 1 ]; then
+    printf '\n  MovieMax %s is ready. Enjoy!\n\n' "$version"
+    return
+  fi
+  printf '\n'
+  f=0
+  while [ "$f" -lt 14 ]; do
+    line="  "
+    j=0
+    while [ "$j" -lt 23 ]; do
+      case $(((j * 7 + f * 3) % 11)) in
+        0) line="${line}${G1}✦ " ;; 3) line="${line}${E}[38;5;226m★ " ;;
+        5) line="${line}${G3}✧ " ;; 8) line="${line}${E}[38;5;213m⋆ " ;;
+        *) line="${line}  " ;;
+      esac
+      j=$((j + 1))
+    done
+    printf '\r%s%s' "$line" "$R"
+    sleep 0.07
+    f=$((f + 1))
+  done
+  printf '\n'
+  # Top border grows, then the message and bottom border appear
+  printf '  %s╭' "$ACCENT"
+  i=0
+  while [ "$i" -lt 9 ]; do
+    printf '─────'
+    sleep 0.015
+    i=$((i + 1))
+  done
+  printf '╮%s\n' "$R"
+  printf '  %s│%s  %s🎬  MovieMax %-8s is ready. Enjoy!%s     %s│%s\n' "$ACCENT" "$R" "$BOLD" "$version" "$R" "$ACCENT" "$R"
+  printf '  %s╰─────────────────────────────────────────────╯%s\n\n' "$ACCENT" "$R"
 }
 
 # ── Checks ───────────────────────────────────────────────────────────────────
@@ -273,7 +438,7 @@ done
 case "$DIGEST" in
   sha256:*)
     ( shasum -a 256 "$FILE" | cut -d' ' -f1 >"${TMP}/sum" ) &
-    spin $! "Checking the download..."
+    spin $! "Checking the download..." circle
     [ "sha256:$(cat "${TMP}/sum")" = "$DIGEST" ] ||
       fail "The download is damaged (checksum mismatch). Please run the installer again."
     ok "Checksum verified ${DIM}(genuine GitHub release)${R}"
@@ -307,14 +472,12 @@ install_app() {
   mv "${DEST}/MovieMax.app.installing" "${DEST}/MovieMax.app" || exit 12
 }
 install_app &
-if ! spin $! "Installing into ${DEST}..."; then
+if ! spin $! "Installing into ${DEST}..." bounce; then
   fail "Could not install MovieMax into ${DEST}."
 fi
 ok "Installed into ${DEST}"
 
 # ── Done ─────────────────────────────────────────────────────────────────────
-printf '\n  %s╭─────────────────────────────────────────────╮%s\n' "$ACCENT" "$R"
-printf '  %s│%s  %s🎬  MovieMax %-8s is ready. Enjoy!%s     %s│%s\n' "$ACCENT" "$R" "$BOLD" "$VERSION" "$R" "$ACCENT" "$R"
-printf '  %s╰─────────────────────────────────────────────╯%s\n\n' "$ACCENT" "$R"
+celebrate "$VERSION"
 pause 0.3
 open "${DEST}/MovieMax.app"
