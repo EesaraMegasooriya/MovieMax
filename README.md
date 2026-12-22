@@ -38,6 +38,28 @@ Not sure which Mac you have? Open the Apple menu → **About This Mac**: "Chip: 
 
 These links always download the newest version. All versions are on the [releases page](https://github.com/EesaraMegasooriya/MovieMax/releases).
 
+### Install with one command (no warning)
+
+Paste one line and the installer downloads the latest MovieMax from this page, checks it against GitHub's checksum, installs it and opens it. Because the terminal does the download, Windows and macOS don't show the "dangerous app" warning.
+
+**Windows:** open **PowerShell** (Start menu → type "PowerShell") and paste:
+
+```powershell
+irm https://raw.githubusercontent.com/EesaraMegasooriya/MovieMax/main/install.ps1 | iex
+```
+
+It installs for your Windows account only, so no admin rights are needed.
+
+**Mac:** open **Terminal** (Spotlight → type "Terminal") and paste:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/EesaraMegasooriya/MovieMax/main/install.sh | sh
+```
+
+It picks the right version for Apple Silicon or Intel and installs into Applications.
+
+You can read both scripts before running them: [install.ps1](install.ps1) and [install.sh](install.sh).
+
 ## Installing: "unknown app" / "dangerous app" warning
 
 > [!NOTE]
